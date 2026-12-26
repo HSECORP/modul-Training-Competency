@@ -158,7 +158,7 @@ button,.tombol{border-radius:12px}input,select,textarea{border-radius:12px}
 <div id="app"></div>
 <dialog id="modal"></dialog>
 <div id="toast" popover="manual"></div>
-<script>window.CONFIG = { API_URL: '', APP_VERSION: '0.3.0-dev' };</script>
+<script>window.CONFIG = { API_URL: 'https://script.google.com/macros/s/AKfycbyQuhR6YwnZQZ7gYSbYwcDFSH5FA89-XdBZ6fBi47TWhJ0sVDz-x_kTD2zUeHQTMCIaag/exec', APP_VERSION: '0.4.0-dev' };</script>
 <script src="config.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
@@ -186,59 +186,170 @@ const bolehTulis = t => ({ Users: ['ADMIN'], Pekerja: ADM, Kompetensi: ADM, Matr
 let token = lokal.get('token'), S = null, halaman = location.hash.slice(1) || 'dashboard';
 
 /* ---------- Server & offline ---------- */
+let dbJanji;
+const idb = () => dbJanji ||= new Promise((ok, no) => {
+  const r = indexedDB.open('sims-training', 1);
+  r.onupgradeneeded = () => { r.result.createObjectStore('cache'); r.result.createObjectStore('antre', { keyPath: 'urut', autoIncrement: true }); };
+  r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+});
+async function db(toko, mode, fn) {
+  const d = await idb();
+  return new Promise((ok, no) => { const t = d.transaction(toko, mode), r = fn(t.objectStore(toko)); t.oncomplete = () => ok(r?.result); t.onerror = t.onabort = () => no(t.error); });
+}
+const cacheAmbil = k => db('cache', 'readonly', s => s.get(k));
+const cacheSimpan = (k, v) => db('cache', 'readwrite', s => s.put(v, k));
+const semuaAntre = () => db('antre', 'readonly', s => s.getAll());
+const antreTambah = x => db('antre', 'readwrite', s => s.add(x));
+const antreUbah = x => db('antre', 'readwrite', s => s.put(x));
+const antreBuang = urut => db('antre', 'readwrite', s => s.delete(urut));
+let antreanJumlah = 0, antreanGagal = 0;
+const milikSaya = async () => (await semuaAntre()).filter(a => a.action === 'absenKirim' || (S && a.username === S.user.username));
+async function hitungAntrean() {
+  const a = await milikSaya();
+  antreanGagal = a.filter(x => x.galat).length; antreanJumlah = a.length - antreanGagal;
+  lencana();
+}
+
 const urlSiap = () => /^https:\/\/script\.google\.com\/.+\/exec$/.test(CONFIG.API_URL);
 async function kirim(body) {
   if (!urlSiap()) throw new Error('URL server belum diisi di config.js');
+  const henti = new AbortController(), batas = setTimeout(() => henti.abort(), 45000);
   let r;
-  try { r = await (await fetch(CONFIG.API_URL, { method: 'POST', body: JSON.stringify(body) })).json(); }
-  catch { throw Object.assign(new Error('Tidak bisa menghubungi server'), { jaringan: true }); }
+  try { r = await (await fetch(CONFIG.API_URL, { method: 'POST', body: JSON.stringify(body), signal: henti.signal })).json(); }
+  catch { throw Object.assign(new Error('Tidak bisa menghubungi server. Periksa sinyal.'), { jaringan: true }); }
+  finally { clearTimeout(batas); }
   if (!r.ok) {
-    if (r.error === 'SESI_HABIS') { keluar(); throw new Error('Sesi berakhir, silakan masuk lagi'); }
+    if (r.error === 'SESI_HABIS') throw Object.assign(new Error('Sesi berakhir, silakan masuk lagi'), { sesi: true });
     throw new Error(r.error);
   }
   return r.data;
 }
-const api = (action, extra = {}) => kirim({ action, token, ...extra });
-const kunciAntre = () => 'antre:' + S.user.username;
-const antrean = () => (S && lokal.get(kunciAntre())) || [];
-async function ubahData(action, body) {
-  // hanya simpan & hapus yang boleh menunggu sinyal
-  if (!antrean().length) {
-    try { const r = await api(action, body); await muat(); return r; }
-    catch (e) { if (!e.jaringan) throw e; }
+// sandi hanya disimpan di memori, untuk masuk ulang otomatis setelah login offline
+let sandiSementara = null;
+async function api(action, extra = {}) {
+  if (!token) {
+    if (!sandiSementara) { if (navigator.onLine) keluar(); throw Object.assign(new Error('Perlu masuk ulang saat ada sinyal'), { jaringan: true }); }
+    const r = await kirim({ action: 'login', ...sandiSementara });
+    token = r.token; lokal.set('token', token);
   }
-  lokal.set(kunciAntre(), [...antrean(), { action, body }]);
-  const rows = S[body.tabel] || [], id = body.id || body.data.id, i = rows.findIndex(r => r.id === id);
-  if (action === 'hapus') { if (i >= 0) rows.splice(i, 1); }
-  else if (i >= 0) Object.assign(rows[i], body.data, { _antre: true });
-  else rows.push({ ...body.data, _antre: true });
-  lokal.set('data:' + S.user.username, S);
-  toast('Disimpan di HP, dikirim saat ada sinyal');
+  try { return await kirim({ action, token, ...extra }); }
+  catch (e) { if (e.sesi) keluar(); throw e; }
+}
+
+/* ---------- Antrean perubahan ---------- */
+// tampilkan perubahan di layar sebelum server menerimanya
+function terapkan(action, b) {
+  if (action === 'simpan') {
+    const rows = S[b.tabel] ||= [], i = rows.findIndex(r => r.id === b.data.id);
+    const data = { ...b.data, _antre: true };
+    delete data.sandi;
+    if (['Matriks', 'Program'].includes(b.tabel) && !['Berjalan', 'Selesai'].includes(rows[i]?.status)) data.status = 'Draf';
+    if (b.tabel === 'Penilaian') data.penilai = S.user.nama;
+    i >= 0 ? Object.assign(rows[i], data) : rows.push(data);
+  } else if (action === 'hapus') {
+    S[b.tabel] = (S[b.tabel] || []).filter(r => r.id !== b.id);
+  } else if (action === 'alur') {
+    const r = cari(b.tabel, b.id);
+    const baru = { ajukan: 'Diajukan', review: 'Direview', setujui: 'Disetujui', kembalikan: 'Draf', mulai: 'Berjalan', selesai: 'Selesai' }[b.aksi];
+    Object.assign(r, { status: baru, _antre: true }, b.catatan ? { catatan: b.catatan } : {});
+  } else if (action === 'absenBuka') {
+    Object.assign(cari('Program', b.id), { absen_buka: b.buka ? 'Ya' : 'Tidak', _antre: true });
+  }
+}
+/** Semua perubahan data lewat sini: langsung dikirim, atau diantrekan bila tidak ada sinyal. */
+async function ubahData(action, body) {
+  const tunggu = (await milikSaya()).some(a => !a.galat);
+  if (!tunggu && navigator.onLine) {
+    try {
+      const hasil = await api(action, body);
+      try { await muat(); } catch { terapkan(action, body); await cacheSimpan('data:' + S.user.username, S); }
+      return hasil;
+    } catch (e) { if (!e.jaringan) throw e; }
+  }
+  await antreTambah({ username: S.user.username, action, body, waktu: new Date().toLocaleString('id-ID') });
+  terapkan(action, body);
+  await cacheSimpan('data:' + S.user.username, S);
+  await hitungAntrean();
+  toast('Disimpan di HP, dikirim otomatis saat ada sinyal');
   sinkron();
+  return { antre: true };
 }
 let sedangSinkron = false;
 async function sinkron() {
-  if (sedangSinkron || !token || !antrean().length || !navigator.onLine) return lencana();
+  if (sedangSinkron || !navigator.onLine) return lencana();
   sedangSinkron = true;
-  let terkirim = false;
+  let terkirim = 0;
   try {
-    while (antrean().length) {
-      const [a] = antrean();
-      try { await api(a.action, a.body); terkirim = true; }
-      catch (e) {
-        if (e.jaringan || !token) break;
-        toast(`Data ${a.body.tabel} ditolak server: ${e.message}`, true);
+    for (const a of await milikSaya()) {
+      if (a.galat) continue;
+      try {
+        a.action === 'absenKirim' ? await kirim({ action: a.action, ...a.body }) : await api(a.action, a.body);
+        await antreBuang(a.urut); terkirim++;
+      } catch (e) {
+        if (e.jaringan || e.sesi || /password terlebih/i.test(e.message)) break;
+        await antreUbah({ ...a, galat: e.message });
+        toast('Ada data yang ditolak server: ' + e.message, true);
       }
-      lokal.set(kunciAntre(), antrean().slice(1));
     }
-    if (terkirim && !antrean().length) { await muat(); tampil(); }
-  } finally { sedangSinkron = false; lencana(); }
+    await hitungAntrean();
+    if (terkirim && S && token && !antreanJumlah) { await muat(); segarTampilan(); toast(`${terkirim} data tersinkron`); }
+  } catch {} finally { sedangSinkron = false; lencana(); }
+}
+// ambil data terbaru dari server secara berkala
+let terakhirMuat = 0;
+async function segarkan(paksa) {
+  if (!S || S.user.wajib_ganti === 'Ya' || !navigator.onLine || (!token && !sandiSementara) || (!paksa && Date.now() - terakhirMuat < 60000)) return;
+  await sinkron();
+  if (!S || antreanJumlah) return;
+  try { await muat(); segarTampilan(); } catch {}
+}
+// jangan gambar ulang saat pengguna sedang mengetik atau membuka formulir
+function segarTampilan() {
+  if (!$('#modal').open && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) tampil();
 }
 async function muat() {
+  if (!token && !sandiSementara) return;
   const d = await api('data');
   S = d;
-  lokal.set('data:' + d.user.username, d);
+  terakhirMuat = Date.now();
+  // perubahan yang belum terkirim tetap terlihat
+  for (const a of await milikSaya()) if (!a.galat && a.action !== 'absenKirim') terapkan(a.action, a.body);
+  await cacheSimpan('data:' + d.user.username, S);
   lokal.set('akun', d.user.username);
+}
+async function formAntrean() {
+  const a = await milikSaya();
+  const nama = { simpan: 'Simpan', hapus: 'Hapus', alur: 'Persetujuan', impor: 'Impor pekerja', dariTNA: 'Buat program dari TNA', unggah: 'Unggah berkas', absenBuka: 'Buka/tutup absensi', absenKirim: 'Absensi' };
+  const f = dialog(`<h3>Data di HP yang belum terkirim</h3>${a.map(x => `<div class="kartu antri" data-urut="${x.urut}"><b>${nama[x.action]} ${esc(x.body.tabel || '')}</b> <span class="redup">${esc(x.waktu)}</span>
+    <div class="redup">${esc(x.body.data?.nama || x.body.nama || '')}</div>${x.galat ? `<div class="teks-merah">Ditolak: ${esc(x.galat)}</div><button type="button" class="kecil" data-a="ulang">Kirim ulang</button> <button type="button" class="kecil bahaya" data-a="buang">Buang</button>` : ''}</div>`).join('') || '<p>Semua data sudah terkirim.</p>'}
+    <p><button type="button" data-a="kirim">Kirim sekarang</button></p>`);
+  f.onclick = coba(async e => {
+    const aksi = e.target.dataset.a; if (!aksi) return;
+    const x = a.find(y => y.urut === Number(e.target.closest('[data-urut]')?.dataset.urut));
+    if (aksi === 'buang') { if (!confirm('Data ini belum ada di server. Yakin dibuang?')) return; await antreBuang(x.urut); }
+    if (aksi === 'ulang') { delete x.galat; await antreUbah(x); }
+    $('#modal').close(); await sinkron(); await segarkan(true); await hitungAntrean();
+  });
+}
+
+/* ---------- Login offline (14 hari) ---------- */
+async function turunan(sandi, salt) {
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(sandi), 'PBKDF2', false, ['deriveBits']);
+  const bit = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode(salt), iterations: 100000 }, k, 256);
+  return btoa(String.fromCharCode(...new Uint8Array(bit)));
+}
+async function ingatAkun(username, sandi) {
+  if (!crypto.subtle) return;
+  const salt = uuid();
+  lokal.set('akun:' + username.trim().toLowerCase(), { salt, cek: await turunan(sandi, salt), sampai: Date.now() + 14 * 864e5 });
+}
+async function masukOffline(username, sandi) {
+  const nama = username.trim().toLowerCase(), a = lokal.get('akun:' + nama);
+  if (!a || !crypto.subtle) throw new Error('Login offline belum tersedia. Masuk sekali saat ada sinyal.');
+  if (a.sampai < Date.now()) throw new Error('Login offline sudah kedaluwarsa. Masuk saat ada sinyal.');
+  if (await turunan(sandi, a.salt) !== a.cek) throw new Error('Username atau password salah');
+  S = await cacheAmbil('data:' + lokal.get('nama:' + nama));
+  if (!S) throw new Error('Data offline tidak ditemukan');
 }
 
 /* ---------- Alat tampilan ---------- */
@@ -306,9 +417,9 @@ function form(tabel, awal = {}, judul, selesai) {
     <div class="medan">${FORM[tabel]().map(m => medan(m, isi[m[0]])).join('')}</div>`, async data => {
     const kirimData = { ...data, id };
     if (tabel === 'Peserta') kirimData.program_id = awal.program_id;
-    await ubahData('simpan', { tabel, data: kirimData });
+    const hasil = await ubahData('simpan', { tabel, data: kirimData });
     lokal.del(kunci);
-    toast('Tersimpan');
+    if (!hasil?.antre) toast('Tersimpan');
     selesai?.();
   });
   f.oninput = () => { const d = Object.fromEntries(new FormData(f)); delete d.sandi; lokal.set(kunci, { ...d, id }); };
@@ -316,12 +427,13 @@ function form(tabel, awal = {}, judul, selesai) {
 }
 const hapus = coba(async (tabel, id, lagi) => {
   if (!confirm('Hapus data ini?')) return;
-  await ubahData('hapus', { tabel, id });
-  toast('Dihapus'); tampil(); lagi?.();
+  const hasil = await ubahData('hapus', { tabel, id });
+  if (!hasil?.antre) toast('Dihapus');
+  tampil(); lagi?.();
 });
 
 /* ---------- Kerangka ---------- */
-function keluar() { token = null; S = null; lokal.del('token'); $('#modal').close(); layarMasuk(); }
+function keluar() { token = null; S = null; sandiSementara = null; lokal.del('token'); $('#modal').close(); layarMasuk(); }
 function layarMasuk() {
   if (location.hash.startsWith('#verifikasi=')) return halamanVerifikasi();
   $('#app').innerHTML = `<div class="layar-masuk"><div class="papan"><div class="gambar"><h2>Training &amp; Competency Management</h2><p>Matriks kompetensi, TNA, rencana pelatihan, dan monitoring sertifikasi.</p></div>
@@ -330,23 +442,38 @@ function layarMasuk() {
     e.preventDefault();
     const b = $('.masuk button'); b.disabled = true;
     try {
-      const r = await kirim({ action: 'login', ...Object.fromEntries(new FormData(e.target)) });
-      token = r.token; lokal.set('token', token);
-      await muat(); mulai();
+      const d = Object.fromEntries(new FormData(e.target)), nama = d.username.trim().toLowerCase();
+      try {
+        const r = await kirim({ action: 'login', ...d });
+        token = r.token; lokal.set('token', token); sandiSementara = null;
+        S = { user: r.user };
+        await muat();
+        lokal.set('nama:' + nama, r.user.username);
+        await ingatAkun(d.username, d.sandi);
+      } catch (err) {
+        if (!err.jaringan) throw err;
+        await masukOffline(d.username, d.sandi);
+        token = null; sandiSementara = d; lokal.set('akun', S.user.username);
+        toast('Masuk mode offline');
+      }
+      mulai();
     } finally { b.disabled = false; }
   });
 }
 function formSandi(wajib) {
   dialog(`<h3>${wajib ? 'Ganti password awal' : 'Ganti password'}</h3><div class="medan"><label>Password lama<input name="lama" type="password" required></label><label>Password baru (min. 8)<input name="baru" type="password" minlength="8" required></label></div>`, async d => {
-    await api('gantiSandi', d); await muat(); toast('Password diganti'); if (wajib) setTimeout(mulai);
+    await api('gantiSandi', d); await muat(); await ingatAkun(S.user.username, d.baru); lokal.set('nama:' + S.user.username.toLowerCase(), S.user.username); toast('Password diganti'); if (wajib) setTimeout(mulai);
   });
 }
 function lencana() {
   const el = $('#status'); if (!el) return;
-  const n = antrean().length;
-  el.innerHTML = `<span class="lencana ${navigator.onLine ? 'on' : 'off'}">● ${navigator.onLine ? 'Online' : 'Offline'}</span>${n ? `<button class="lencana antre">⇅ ${n} menunggu</button>` : ''}<button class="lencana segar">↻ Muat ulang</button>`;
-  $('.antre', el)?.addEventListener('click', sinkron);
-  $('.segar', el).onclick = coba(async () => { await sinkron(); if (antrean().length) return toast('Masih ada data menunggu sinyal', true); await muat(); tampil(); toast('Data terbaru dimuat'); });
+  const on = navigator.onLine;
+  el.innerHTML = `<span class="lencana ${on ? 'on' : 'off'}">● ${on ? 'Online' : 'Offline'}</span>${antreanJumlah || antreanGagal ? `<button class="lencana antre ${antreanGagal ? 'galat' : ''}">⇅ ${antreanJumlah} menunggu${antreanGagal ? ` · ${antreanGagal} gagal` : ''}</button>` : ''}<button class="lencana segar">↻ Sinkron</button>`;
+  $('.antre', el)?.addEventListener('click', coba(formAntrean));
+  $('.segar', el).onclick = coba(async () => {
+    if (!navigator.onLine) return toast('Tidak ada sinyal', true);
+    await segarkan(true); toast(antreanJumlah ? 'Masih ada data menunggu' : 'Data sudah tersinkron');
+  });
 }
 function mulai() {
   if (S.user.wajib_ganti === 'Ya') { $('#app').innerHTML = ''; return formSandi(true); }
@@ -361,12 +488,17 @@ function mulai() {
   $('#sandi').onclick = e => { e.preventDefault(); $('nav').classList.remove('buka'); formSandi(false); };
   $('#keluar').onclick = coba(async e => {
     e.preventDefault();
-    if (antrean().length && !confirm('Ada data belum terkirim. Data dikirim saat akun ini masuk lagi. Keluar?')) return;
-    lokal.del('data:' + S.user.username);
-    api('logout').catch(() => {});
+    await hitungAntrean();
+    if (antreanJumlah + antreanGagal && !confirm('Ada data belum terkirim. Data tetap di HP dan dikirim saat akun ini masuk lagi. Keluar?')) return;
+    const nama = S.user.username;
+    if (confirm('Hapus data offline akun ini dari HP?\n\nOK = hapus (disarankan untuk HP bersama)\nBatal = simpan agar bisa masuk tanpa sinyal')) {
+      await db('cache', 'readwrite', x => x.delete('data:' + nama));
+      lokal.del('akun:' + nama.toLowerCase());
+    }
+    if (token && navigator.onLine) kirim({ action: 'logout', token }).catch(() => {});
     keluar();
   });
-  tampil(); sinkron();
+  tampil(); coba(hitungAntrean)(); segarkan(true);
 }
 function buka(k) { halaman = k; history.replaceState(null, '', '#' + k); $('nav').classList.remove('buka'); tampil(); }
 function tampil() {
@@ -428,7 +560,7 @@ function tombolAlur(jenis, r) {
     const extra = { tabel: jenis, id: r.id, aksi };
     if (aksi === 'kembalikan') { extra.catatan = prompt('Alasan dikembalikan:'); if (!extra.catatan) return; }
     else if (aksi === 'selesai' && !confirm('Tutup program? Peserta yang hadir dan kompeten akan diperbarui kompetensinya.')) return;
-    await api('alur', extra); await muat(); toast('Status diperbarui'); tampil();
+    const hasil = await ubahData('alur', extra); if (!hasil?.antre) toast('Status diperbarui'); tampil();
   }]);
 }
 
@@ -474,8 +606,8 @@ function dariTNA() {
   if (!grup.length) return toast('Tidak ada kesenjangan kompetensi');
   dialog(`<h3>Buat Training Plan dari TNA</h3><div class="medan">${medan(['g', 'Kebutuhan', grup])}</div><p class="redup">Peserta yang belum memenuhi otomatis dimasukkan.</p>`, async d => {
     const [kompetensi_id, departemen] = d.g.split('|');
-    const r = await api('dariTNA', { kompetensi_id, departemen });
-    await muat(); halaman = 'plan'; toast(`Program dibuat dengan ${r.peserta} peserta`);
+    const r = await ubahData('dariTNA', { kompetensi_id, departemen });
+    halaman = 'plan'; if (!r.antre) toast(`Program dibuat dengan ${r.peserta} peserta`);
   });
 }
 function plan() {
@@ -500,7 +632,7 @@ function detail(id) {
   $$('[data-x]', f).forEach(b => b.onclick = () => hapus('Peserta', b.dataset.x, lagi));
   $('[data-cetak]', f).onclick = () => print();
   pasangAbsen(f, p, lagi);
-  if (peserta.some(x => x.waktu_absen)) api('paraf', { id }).then(r => $$('[data-paraf]', f).forEach(td => {
+  if (navigator.onLine && token && peserta.some(x => x.waktu_absen)) api('paraf', { id }).then(r => $$('[data-paraf]', f).forEach(td => {
     if (r[td.dataset.paraf]?.startsWith('data:image/png;base64,')) td.innerHTML = `<img src="${esc(r[td.dataset.paraf])}" alt="paraf" height="34">`;
   })).catch(() => {});
 }
@@ -514,11 +646,15 @@ function blokAbsen(p) {
   return `<div class="tombol-baris"><p class="bagian">Link absensi (terbuka)</p>
     <input readonly value="${esc(linkAbsen(p))}" aria-label="Link absensi">
     <p class="redup">Template pesan (boleh diubah sebelum dikirim)</p><textarea rows="8" data-pesan>${esc(pesanAbsen(p))}</textarea>
-    <div class="aksi"><button type="button" data-wa>Kirim WhatsApp</button><button type="button" class="luar" data-salin>Salin pesan</button><button type="button" class="luar" data-salinlink>Salin link</button><button type="button" class="luar" data-muatulang>↻ Perbarui daftar hadir</button><button type="button" class="bahaya" data-tutupabsen>Tutup absensi</button></div>
+    <div class="aksi"><button type="button" data-wa>Kirim WhatsApp</button><button type="button" class="luar" data-diisi>Isi di HP ini</button><button type="button" class="luar" data-salin>Salin pesan</button><button type="button" class="luar" data-salinlink>Salin link</button><button type="button" class="luar" data-muatulang>↻ Perbarui daftar hadir</button><button type="button" class="bahaya" data-tutupabsen>Tutup absensi</button></div>
     <div class="qr-absen" data-qrabsen></div></div>`;
 }
 function pasangAbsen(f, p, lagi) {
-  const atur = buka => coba(async () => { await api('absenBuka', { id: p.id, buka }); await muat(); tampil(); lagi(); });
+  const atur = buka => coba(async () => {
+    if (buka && !p.absen_token && !navigator.onLine) throw new Error('Buka link pertama kali saat ada sinyal');
+    await ubahData('absenBuka', { id: p.id, buka }); tampil(); lagi();
+  });
+  $('[data-diisi]', f)?.addEventListener('click', () => { $('#modal').close(); location.hash = 'absen=' + p.absen_token; });
   const salin = teks => coba(async () => { await navigator.clipboard.writeText(teks); toast('Disalin'); });
   $('[data-buka]', f)?.addEventListener('click', atur(true));
   $('[data-tutupabsen]', f)?.addEventListener('click', atur(false));
@@ -532,9 +668,14 @@ function pasangAbsen(f, p, lagi) {
 async function halamanAbsen() {
   const kode = location.hash.split('=')[1];
   $('#app').innerHTML = `<div class="masuk-v kartu"><div class="logo"><img src="icon-192.png" alt="" width="44" height="44"><div><b>Absensi Pelatihan</b><div class="redup">SIMS Training</div></div></div><div id="absen">Memuat…</div></div>`;
+  // info program disimpan agar form tetap bisa dibuka tanpa sinyal
   let info;
-  try { info = await kirim({ action: 'absenInfo', kode }); }
-  catch (e) { $('#absen').textContent = e.message; return; }
+  try { info = await kirim({ action: 'absenInfo', kode }); lokal.set('absen:' + kode, info); }
+  catch (e) {
+    const p = e.jaringan && (lokal.get('absen:' + kode) || (await cacheAmbil('data:' + lokal.get('akun')))?.Program?.find(x => x.absen_token === kode && x.absen_buka === 'Ya'));
+    if (!p) { $('#absen').textContent = e.message; return; }
+    info = { nama: p.nama, kode: p.kode, tanggal: p.tanggal, lokasi: p.lokasi, instruktur: p.instruktur };
+  }
   $('#absen').innerHTML = `<h3>${esc(info.nama)}</h3><p class="redup">${esc([info.kode, info.tanggal, info.lokasi, info.instruktur].filter(Boolean).join(' · '))}</p>
     <form><div class="medan"><label class="penuh">NIK<input name="nik" required></label><label class="penuh">Nama lengkap<input name="nama" autocomplete="name" required></label></div>
     <p class="redup">Paraf (tulis dengan jari atau mouse)</p><canvas id="paraf" width="320" height="120"></canvas>
@@ -552,8 +693,15 @@ async function halamanAbsen() {
     const b = e.submitter; b.disabled = true;
     try {
       const d = Object.fromEntries(new FormData(e.target));
-      const r = await kirim({ action: 'absenKirim', kode, ...d, paraf: c.toDataURL('image/png') });
-      $('#absen').innerHTML = `<h3>✅ ${r.sudah ? 'Kehadiran Anda sudah tercatat' : 'Kehadiran tercatat'}</h3><p>${esc(info.nama)}<br><span class="redup">${esc(r.waktu)}</span></p><button type="button" id="lagi">Isi untuk peserta lain</button>`;
+      const body = { kode, ...d, paraf: c.toDataURL('image/png'), waktu: new Date().toISOString() };
+      let r;
+      try { r = await kirim({ action: 'absenKirim', ...body }); }
+      catch (err) {
+        if (!err.jaringan) throw err;
+        await antreTambah({ action: 'absenKirim', body, waktu: new Date().toLocaleString('id-ID') });
+        r = { antre: true, waktu: 'Tersimpan di HP ini. Dikirim otomatis saat ada sinyal; jangan hapus data browser.' };
+      }
+      $('#absen').innerHTML = `<h3>${r.antre ? '⏳ Menunggu sinyal' : r.sudah ? '✅ Kehadiran Anda sudah tercatat' : '✅ Kehadiran tercatat'}</h3><p>${esc(info.nama)}<br><span class="redup">${esc(r.waktu)}</span></p><button type="button" id="lagi">Isi untuk peserta lain</button> ${token ? '<a href="./">Kembali ke aplikasi</a>' : ''}`;
       $('#lagi').onclick = halamanAbsen;
     } finally { b.disabled = false; }
   });
@@ -570,12 +718,12 @@ function sert() {
       }]] : [])] });
 }
 function unggah(r) {
-  dialog(`<h3>Unggah bukti sertifikat</h3><p class="redup">PDF, JPG, atau PNG, maksimal 5 MB. Butuh sinyal.</p><input type="file" name="f" accept=".pdf,image/png,image/jpeg" required>`, async (d, f) => {
+  dialog(`<h3>Unggah bukti sertifikat</h3><p class="redup">PDF, JPG, atau PNG, maksimal 5 MB. Tanpa sinyal, berkas disimpan dulu di HP.</p><input type="file" name="f" accept=".pdf,image/png,image/jpeg" required>`, async (d, f) => {
     const file = f.elements.f.files[0];
     if (file.size > 5 * 1024 * 1024) throw new Error('Ukuran berkas maksimal 5 MB');
     const isi = await new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(fr.result.split(',')[1]); fr.onerror = no; fr.readAsDataURL(file); });
-    await api('unggah', { id: r.id, nama: file.name, tipe: file.type, isi });
-    await muat(); toast('Berkas diunggah, menunggu verifikasi');
+    const hasil = await ubahData('unggah', { id: r.id, nama: file.name, tipe: file.type, isi });
+    if (!hasil?.antre) toast('Berkas diunggah, menunggu verifikasi');
   });
 }
 function pekerja() {
@@ -584,8 +732,8 @@ function pekerja() {
 }
 function impor() {
   dialog(`<h3>Impor pekerja</h3><p class="redup">Salin dari Excel tanpa baris judul, urutan kolom: NIK, Nama, Departemen, Jabatan, Lokasi, Email. Maksimal 500 baris.</p><textarea name="t" rows="8" required></textarea>`, async d => {
-    const r = await api('impor', { baris: d.t.split('\n').filter(x => x.trim()).map(x => x.split('\t')) });
-    await muat(); toast(`${r.masuk} masuk, ${r.lewat} dilewati (kosong atau NIK ganda)`);
+    const r = await ubahData('impor', { baris: d.t.split('\n').filter(x => x.trim()).map(x => x.split('\t')) });
+    if (!r.antre) toast(`${r.masuk} masuk, ${r.lewat} dilewati (kosong atau NIK ganda)`);
   });
 }
 function kompetensi() {
@@ -605,20 +753,27 @@ async function halamanVerifikasi() {
 }
 
 /* ---------- Mulai ---------- */
-window.addEventListener('hashchange', () => { if (location.hash.startsWith('#absen=')) location.reload(); });
-window.addEventListener('online', sinkron);
+window.addEventListener('hashchange', () => { if (/^#absen=/.test(location.hash)) location.reload(); });
+window.addEventListener('online', () => { lencana(); sinkron().then(() => segarkan(true)); });
 window.addEventListener('offline', lencana);
-setInterval(sinkron, 30000);
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+document.addEventListener('visibilitychange', () => { if (!document.hidden) segarkan(); });
+setInterval(() => { if (!document.hidden) { sinkron(); segarkan(Date.now() - terakhirMuat > 120000); } }, 30000);
+if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
 (async () => {
-  if (location.hash.startsWith('#absen=')) return halamanAbsen();
-  if (location.hash.startsWith('#verifikasi=') || !token) return layarMasuk();
-  try { if ((lokal.get('antre:' + lokal.get('akun')) || []).length) throw Object.assign(new Error(), { jaringan: true }); await muat(); }
-  catch (e) {
-    if (!token) return;
-    S = lokal.get('data:' + lokal.get('akun'));
-    if (!S) return layarMasuk();
-    if (e.message) toast('Offline: menampilkan data terakhir', true);
+  // pindahkan antrean versi 0.3.0 (localStorage) ke antrean baru
+  for (const u of [lokal.get('akun')].filter(Boolean)) {
+    for (const a of lokal.get('antre:' + u) || []) await antreTambah({ ...a, username: u, waktu: '' }).catch(() => {});
+    lokal.del('antre:' + u);
+  }
+  if (location.hash.startsWith('#absen=')) { await halamanAbsen(); return sinkron(); }
+  sinkron();
+  const akun = lokal.get('akun');
+  if (location.hash.startsWith('#verifikasi=') || !token || !akun) return layarMasuk();
+  // tampilkan data tersimpan dulu, lalu perbarui dari server
+  S = await cacheAmbil('data:' + akun).catch(() => null);
+  if (!S) {
+    try { S = { user: { username: akun } }; await muat(); }
+    catch (e) { S = null; toast(e.message, true); return layarMasuk(); }
   }
   mulai();
 })();
