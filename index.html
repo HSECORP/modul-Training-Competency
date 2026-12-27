@@ -158,7 +158,7 @@ button,.tombol{border-radius:12px}input,select,textarea{border-radius:12px}
 <div id="app"></div>
 <dialog id="modal"></dialog>
 <div id="toast" popover="manual"></div>
-<script>window.CONFIG = { API_URL: 'https://script.google.com/macros/s/AKfycbyQuhR6YwnZQZ7gYSbYwcDFSH5FA89-XdBZ6fBi47TWhJ0sVDz-x_kTD2zUeHQTMCIaag/exec', APP_VERSION: '0.4.0-dev' };</script>
+<script>window.CONFIG = { API_URL: 'https://script.google.com/macros/s/AKfycbyQuhR6YwnZQZ7gYSbYwcDFSH5FA89-XdBZ6fBi47TWhJ0sVDz-x_kTD2zUeHQTMCIaag/exec', APP_VERSION: '0.5.0-dev' };</script>
 <script src="config.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
@@ -173,14 +173,14 @@ const lokal = {
 };
 const uuid = () => crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16));
 
-const I = { dashboard: 'M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10', matriks: 'M4 4h16v16H4zM4 9.5h16M4 15h16M9.5 4v16', tna: 'M10.5 3a7.5 7.5 0 100 15 7.5 7.5 0 000-15zM16 16l5 5M8 13v-2M10.5 13V8M13 13v-4', plan: 'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4M8.5 15l2.5 2.5 4.5-5', sert: 'M12 3a6 6 0 100 12 6 6 0 000-12zM9.5 9l2 2 3.5-4M8.5 14L7 21l5-2.5 5 2.5-1.500-7', pekerja: 'M5 10a7 7 0 0114 0M3.5 10h17M10 3.500v3M14 3.500v3M8 11a4 4 0 008 0M4 21c1-6 15-6 16 0', kompetensi: 'M12 3l2.600 5.600 6 .700-4.500 4.100 1.200 6L12 16.400 6.700 19.400l1.200-6L3.400 9.300l6-.700z', users: 'M9 4a3.500 3.500 0 100 7 3.500 3.500 0 000-7zM2.500 20c.800-6 12.200-6 13 0M16 5a3 3 0 010 6M18 14.500c2.300.700 3.300 2.500 3.500 5.500' };
+const I = { absensi: 'M9 4h6v3H9zM9 5H5v16h14V5h-4M8.500 14l2.500 2.500 4.500-5', dashboard: 'M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10', matriks: 'M4 4h16v16H4zM4 9.5h16M4 15h16M9.5 4v16', tna: 'M10.5 3a7.5 7.5 0 100 15 7.5 7.5 0 000-15zM16 16l5 5M8 13v-2M10.5 13V8M13 13v-4', plan: 'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4M8.5 15l2.5 2.5 4.5-5', sert: 'M12 3a6 6 0 100 12 6 6 0 000-12zM9.5 9l2 2 3.5-4M8.5 14L7 21l5-2.5 5 2.5-1.500-7', pekerja: 'M5 10a7 7 0 0114 0M3.5 10h17M10 3.500v3M14 3.500v3M8 11a4 4 0 008 0M4 21c1-6 15-6 16 0', kompetensi: 'M12 3l2.600 5.600 6 .700-4.500 4.100 1.200 6L12 16.400 6.700 19.400l1.200-6L3.400 9.300l6-.700z', users: 'M9 4a3.500 3.500 0 100 7 3.500 3.500 0 000-7zM2.500 20c.800-6 12.200-6 13 0M16 5a3 3 0 010 6M18 14.500c2.300.700 3.300 2.500 3.500 5.500' };
 const ikon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${I[k]}"/></svg>`;
 const ADM = ['ADMIN', 'HRGA'];
 const HAL = {
-  dashboard: ['Dashboard', 'Beranda'], matriks: ['Matriks Kompetensi', 'Matriks'], tna: ['Training Need Analysis', 'TNA'], plan: ['Training Plan', 'Plan'], sert: ['Sertifikasi', 'Sertifikat'],
+  dashboard: ['Dashboard', 'Beranda'], absensi: ['Absensi Pelatihan', 'Absensi'], matriks: ['Matriks Kompetensi', 'Matriks'], tna: ['Training Need Analysis', 'TNA'], plan: ['Training Plan', 'Plan'], sert: ['Sertifikasi', 'Sertifikat'],
   pekerja: ['Data Pekerja', 'Pekerja'], kompetensi: ['Kompetensi', 'Kompetensi'], users: ['Pengguna', 'Pengguna']
 };
-const menuSaya = () => Object.keys(HAL).filter(k => k === 'users' ? S.user.role === 'ADMIN' : k === 'kompetensi' || k === 'pekerja' ? S.user.role !== 'PEKERJA' : true);
+const menuSaya = () => Object.keys(HAL).filter(k => k === 'absensi' ? ADM.includes(S.user.role) : k === 'users' ? S.user.role === 'ADMIN' : k === 'kompetensi' || k === 'pekerja' ? S.user.role !== 'PEKERJA' : true);
 const bolehTulis = t => ({ Users: ['ADMIN'], Pekerja: ADM, Kompetensi: ADM, Matriks: [...ADM, 'DEPT_HEAD'], Penilaian: [...ADM, 'DEPT_HEAD', 'EVALUATOR'], Program: ADM, Peserta: ADM, Sertifikat: ADM })[t].includes(S.user.role);
 
 let token = lokal.get('token'), S = null, halaman = location.hash.slice(1) || 'dashboard';
@@ -482,7 +482,7 @@ function mulai() {
   $('#app').innerHTML = `<div class="tata"><nav><div class="logo"><img src="icon-192.png" alt="" width="44" height="44"><div><div class="merek">SIMS Training</div><div class="versi">${esc(S.user.role.replace('_', ' '))} · v${esc(CONFIG.APP_VERSION)}</div></div></div>
     ${menu.map(k => link(k)).join('')}<a href="#" id="sandi">Ganti password</a><a href="#" id="keluar">Keluar (${esc(S.user.nama)})</a></nav>
     <div class="isi"><div id="status"></div><main></main></div>
-    <div class="bawah">${['dashboard', 'tna', 'plan', 'sert'].map(k => link(k, true)).join('')}<a href="#" id="lainnya">${ikon('matriks')}<span>Menu</span></a></div></div>`;
+    <div class="bawah">${(ADM.includes(S.user.role) ? ['dashboard', 'absensi', 'plan', 'sert'] : ['dashboard', 'tna', 'plan', 'sert']).map(k => link(k, true)).join('')}<a href="#" id="lainnya">${ikon('matriks')}<span>Menu</span></a></div></div>`;
   $$('[data-h]').forEach(a => a.onclick = e => { e.preventDefault(); buka(a.dataset.h); });
   $('#lainnya').onclick = e => { e.preventDefault(); $('nav').classList.toggle('buka'); };
   $('#sandi').onclick = e => { e.preventDefault(); $('nav').classList.remove('buka'); formSandi(false); };
@@ -506,7 +506,7 @@ function tampil() {
   if (!menuSaya().includes(halaman)) halaman = 'dashboard';
   $$('[data-h]').forEach(a => a.classList.toggle('aktif', a.dataset.h === halaman));
   lencana();
-  ({ dashboard, matriks, tna, plan, sert, pekerja, kompetensi, users })[halaman]();
+  ({ dashboard, absensi, matriks, tna, plan, sert, pekerja, kompetensi, users })[halaman]();
 }
 
 /* ---------- Tabel umum: cari, filter, tambah, revisi, hapus, CSV ---------- */
@@ -581,6 +581,19 @@ function dashboard() {
     <div class="kartu"><h3>Status program pelatihan</h3>${['Draf', 'Diajukan', 'Direview', 'Disetujui', 'Berjalan', 'Selesai'].map(s => batang(s, S.Program.filter(p => p.status === s).length, S.Program.length)).join('')}</div>
     <div class="kartu"><h3>Status sertifikat</h3>${['Berlaku', 'Segera Berakhir', 'Kedaluwarsa', 'Menunggu Verifikasi', 'Dalam Proses Perpanjangan', 'Tidak Valid'].map(s => batang(s, n(s), sert.length)).join('')}</div></div>`;
   $$('[data-ke]').forEach(b => b.onclick = () => buka(b.dataset.ke));
+}
+function absensi() {
+  const hadir = p => S.Peserta.filter(x => x.program_id === p.id && x.hadir === 'Ya').length;
+  const siap = p => ['Disetujui', 'Berjalan'].includes(p.status);
+  tabel({ judul: 'Absensi Pelatihan', t: null, rows: S.Program.slice().sort((a, b) => siap(b) - siap(a)), filter: ['Status', r => r.status],
+    kolom: [['Program', r => esc(r.nama) + `<div class="redup">${esc(r.kode)}</div>`], ['Tanggal', r => esc(r.tanggal || '-')], ['Status program', r => label(r.status)], ['Link absensi', r => siap(r) ? (r.absen_buka === 'Ya' ? '<span class="label">Terbuka</span>' : 'Belum dibuka') : r.status === 'Selesai' ? 'Ditutup' : '<span class="redup">Menunggu persetujuan</span>'], ['Hadir', r => `${hadir(r)} / ${S.Peserta.filter(x => x.program_id === r.id).length}`]],
+    aksiBaris: r => [
+      ...(siap(r) && r.absen_buka !== 'Ya' ? [['Buka link', async () => {
+        if (!r.absen_token && !navigator.onLine) throw new Error('Buka link pertama kali saat ada sinyal');
+        await ubahData('absenBuka', { id: r.id, buka: true }); tampil(); detail(r.id);
+      }]] : []),
+      [r.absen_buka === 'Ya' && siap(r) ? 'Bagikan / QR' : 'Daftar hadir', () => detail(r.id)]] });
+  $('.kepala').insertAdjacentHTML('afterend', '<p class="redup">Link bisa dibuka untuk program berstatus Disetujui atau Berjalan. Program baru dibuat dan diajukan lewat menu Training Plan.</p>');
 }
 function matriks() {
   tabel({ judul: 'Matriks Kompetensi', t: 'Matriks', rows: S.Matriks, filter: ['Departemen', r => r.departemen],
