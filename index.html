@@ -145,6 +145,13 @@ button,.tombol{border-radius:12px}input,select,textarea{border-radius:12px}
 .masuk .pasang-masuk{background:#fff;color:#0f6b5c;border:1px solid #0f6b5c;margin-top:10px}
 @media print{.mik{display:none}}
 
+.panel-id{margin:0 0 14px;scroll-margin-top:10px}
+.layar-kartu{position:relative;overflow:auto;margin:12px 0}
+.layar-kartu .kartu-set{width:max-content;margin:0 auto;zoom:1.35}
+.layar-kartu .pasang{margin:0}
+@media(max-width:620px){.layar-kartu .kartu-set{zoom:.75}}
+.cap-belum{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%) rotate(-18deg);border:3px solid #c0362c;color:#c0362c;background:#fffc;font-weight:800;padding:6px 14px;white-space:nowrap;pointer-events:none}
+.tabel-permit td{white-space:normal}.tabel-permit td.tombol-baris{white-space:nowrap}.tabel-permit tbody tr{cursor:pointer}.tabel-permit tr.dilihat td{background:#e5f2ef}
 .unit-pilih{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 14px}.unit-pilih label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}.unit-pilih select{width:130px}
 label.cek{display:flex;gap:8px;align-items:center;margin:10px 0}label.cek input{width:auto}
 .pratinjau{overflow:auto;max-height:60vh;margin:10px 0}
@@ -200,7 +207,7 @@ html:fullscreen{overflow:auto}
 <div id="app"></div>
 <dialog id="modal"></dialog>
 <div id="toast" popover="manual"></div>
-<script>window.CONFIG = { API_URL: 'https://script.google.com/macros/s/AKfycbyQuhR6YwnZQZ7gYSbYwcDFSH5FA89-XdBZ6fBi47TWhJ0sVDz-x_kTD2zUeHQTMCIaag/exec', APP_VERSION: '0.8.0-dev' };</script>
+<script>window.CONFIG = { API_URL: 'https://script.google.com/macros/s/AKfycbyQuhR6YwnZQZ7gYSbYwcDFSH5FA89-XdBZ6fBi47TWhJ0sVDz-x_kTD2zUeHQTMCIaag/exec', APP_VERSION: '0.9.0-dev' };</script>
 <script src="config.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
@@ -566,7 +573,7 @@ function tabel({ judul, t, rows, kolom, tambah, tombol = [], filter, kelas, aksi
   const isi = () => {
     const q = $('#q').value.toLowerCase(), f = $('#saring')?.value;
     tersaring = rows.filter(r => (!f || filter[1](r) === f) && (!q || kolom.some(k => teks(k[1](r)).toLowerCase().includes(q))));
-    $('tbody').innerHTML = tersaring.slice(0, 500).map((r, i) => `<tr class="${kelas?.(r) || ''}" data-i="${i}">${kolom.map(k => `<td>${k[1](r)}</td>`).join('')}<td class="tombol-baris">
+    $('main .tabel tbody').innerHTML = tersaring.slice(0, 500).map((r, i) => `<tr class="${kelas?.(r) || ''}" data-i="${i}">${kolom.map(k => `<td>${k[1](r)}</td>`).join('')}<td class="tombol-baris">
       ${aksiBaris(r).map((a, j) => `<button class="kecil" data-b="${j}">${a[0]}</button> `).join('')}
       ${tulis && revisi ? '<button class="kecil luar" data-ubah>Revisi</button> <button class="kecil bahaya" data-hapus>Hapus</button>' : ''}${r._antre ? ' <span class="label kuning">Menunggu sinkron</span>' : ''}</td></tr>`).join('') || `<tr><td colspan="${kolom.length + 1}" class="redup">Belum ada data</td></tr>`;
     $('#jumlah').textContent = tersaring.length + ' data';
@@ -574,7 +581,7 @@ function tabel({ judul, t, rows, kolom, tambah, tombol = [], filter, kelas, aksi
   isi();
   $('#q').oninput = isi;
   if (filter) $('#saring').onchange = isi;
-  $('tbody').onclick = coba(async e => {
+  $('main .tabel tbody').onclick = coba(async e => {
     const b = e.target.closest('button'); if (!b) return;
     const r = tersaring[b.closest('tr').dataset.i];
     if ('ubah' in b.dataset) return form(t, r);
@@ -842,16 +849,61 @@ function permit() {
   const rows = S.Permit.map(x => ({ ...x, p: cari('Pekerja', x.pekerja_id) })).filter(x => x.p.id).sort((a, b) => a.p.nama.localeCompare(b.p.nama));
   pilihPermit = new Set([...pilihPermit].filter(id => ada.has(id)));
   const terpilih = () => { const x = rows.filter(r => pilihPermit.has(r.id)); if (!x.length) throw new Error('Centang dulu nama yang dipilih'); return x; };
-  const tombol = [['+ Data permit', () => formPermit()], ['Cetak Permit terpilih', () => pratinjau(terpilih(), 'permit')], ['Cetak Simper terpilih', () => pratinjau(terpilih(), 'simper')], ['Unit sudah dicek', () => cekUnit(terpilih())]];
+  const tombol = [['+ Pekerja baru', () => formPermit(null, true)], ['+ Permit pekerja lama', () => formPermit()], ['Cetak Permit terpilih', () => pratinjau(terpilih(), 'permit')], ['Cetak Simper terpilih', () => pratinjau(terpilih(), 'simper')], ['Unit sudah dicek', () => cekUnit(terpilih())]];
   if (S.user.role === 'ADMIN') tombol.push(['Impor dari Excel', imporPermit]);
   tabel({ judul: 'Mine Permit & Simper', t: null, rows, filter: ['Status', statusPermit], tombol,
     kolom: [['Pilih', r => `<input type="checkbox" data-pilih="${esc(r.id)}" ${pilihPermit.has(r.id) ? 'checked' : ''} aria-label="Pilih">`], ['Nama', r => esc(r.p.nama) + `<div class="redup">${esc(r.p.nik)} · ${esc(r.p.departemen)}</div>`],
-      ['No Permit', r => esc(r.no_permit || '-')], ['Berlaku sampai', r => esc(tglKartu(r.exp_permit))], ['Status', r => label(statusPermit(r))], ['No Simper', r => esc(r.no_kimper || '-')],
-      ['Unit', r => bacaUnit(r.unit).map(u => esc(u[0])).join(', ') + (bacaUnit(r.unit).length && r.unit_cek !== 'Ya' ? '<div><span class="label oranye">Belum dicek</span></div>' : '') || '-'], ['Foto', r => r.foto === 'Ya' ? 'Ada' : '<span class="label merah">Belum</span>']],
-    aksiBaris: r => [['Isi / Revisi', () => formPermit(r)], ['Permit', () => pratinjau([r], 'permit')], ['Simper', () => pratinjau([r], 'simper')]] });
-  $('tbody').addEventListener('change', e => { const id = e.target.dataset.pilih; if (id) e.target.checked ? pilihPermit.add(id) : pilihPermit.delete(id); });
+      ['No Permit / Simper', r => esc(r.no_permit || '-') + `<div class="redup">${esc(r.no_kimper || 'Tanpa Simper')}</div>`], ['Berlaku sampai', r => esc(tglKartu(r.exp_permit)) + `<div>${label(statusPermit(r))}</div>`],
+      ['Unit', r => (bacaUnit(r.unit).map(u => esc(u[0])).join(', ') || '-') + (bacaUnit(r.unit).length && r.unit_cek !== 'Ya' ? '<div><span class="label oranye">Belum dicek</span></div>' : '') + (r.foto === 'Ya' ? '' : '<div class="redup">Foto belum ada</div>')]],
+    aksiBaris: r => [['Lihat ID', () => lihatKartu(r.id, true)], ['Isi / Revisi', () => formPermit(r)]] });
+  $('.tabel').classList.add('tabel-permit');
+  $('.kepala').insertAdjacentHTML('afterend', '<section class="kartu panel-id" id="panel-id"></section>');
+  $('main .tabel tbody').addEventListener('click', e => { if (e.target.closest('button, input')) return; const c = e.target.closest('tr')?.querySelector('[data-pilih]'); if (c) lihatKartu(c.dataset.pilih, true); });
+  lihatKartu(ada.has(lihatId) ? lihatId : rows[0]?.id);
+  $('main .tabel tbody').addEventListener('change', e => { const id = e.target.dataset.pilih; if (id) e.target.checked ? pilihPermit.add(id) : pilihPermit.delete(id); });
   $('thead th').innerHTML = '<input type="checkbox" id="semua" aria-label="Pilih semua yang tampil">';
   $('#semua').onchange = e => $$('[data-pilih]').forEach(c => { c.checked = e.target.checked; e.target.checked ? pilihPermit.add(c.dataset.pilih) : pilihPermit.delete(c.dataset.pilih); });
+}
+/* ---------- Tampilan ID card di halaman ---------- */
+let lihatId = null, lihatJenis = 'permit', urutanLihat = 0;
+const fotoCache = new Map();
+async function lihatKartu(id, gulir) {
+  const panel = $('#panel-id'); if (!panel) return;
+  const urutan = ++urutanLihat, r = (S.Permit || []).find(x => x.id === id);
+  if (!r) { panel.innerHTML = '<p class="redup">Belum ada data permit. Tekan "+ Pekerja baru" atau lakukan impor.</p>'; return; }
+  lihatId = id;
+  const x = { ...r, p: cari('Pekerja', r.pekerja_id) };
+  $$('[data-pilih]').forEach(c => c.closest('tr').classList.toggle('dilihat', c.dataset.pilih === id));
+  if (gulir) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const cek = periksaKartu(x, lihatJenis);
+  panel.innerHTML = `<h3>Tampilan ID: ${esc(x.p.nama)}</h3>
+    <div class="aksi">${[['permit', 'Mine Permit'], ['simper', 'Simper']].map(([k, t]) => `<button type="button" class="${k === lihatJenis ? '' : 'luar'}" data-jenis="${k}">${t}</button>`).join('')}</div>
+    <div class="layar-kartu">Memuat kartu…</div>
+    ${cek.blok.length ? `<div class="ingat">Belum bisa dicetak: ${esc(cek.blok.join(', '))}</div>` : cek.ingat.length ? `<div class="ingat">Perhatikan: ${esc(cek.ingat.join(', '))}</div>` : ''}
+    <div class="medan">${medan(['terbit', 'Tanggal terbit', 'date'], hariLokal())}${medan(['ukuran', 'Ukuran kartu', Object.entries(UKURAN)], lokal.get('ukuran') || '54x86')}</div>
+    <div class="aksi"><button type="button" data-print ${cek.blok.length ? 'disabled' : ''}>🖨 Cetak ${lihatJenis === 'permit' ? 'Mine Permit' : 'Simper'}</button><button type="button" class="luar" data-revisi>Isi / Revisi</button>
+    ${lihatJenis === 'simper' && bacaUnit(x.unit).length && x.unit_cek !== 'Ya' ? '<button type="button" class="luar" data-cekunit>Unit sudah dicek</button>' : ''}</div>`;
+  $$('[data-jenis]', panel).forEach(b => b.onclick = () => { lihatJenis = b.dataset.jenis; lihatKartu(id); });
+  $('[data-revisi]', panel).onclick = () => formPermit(x);
+  $('[data-cekunit]', panel)?.addEventListener('click', coba(() => cekUnit([x])));
+  let A, foto;
+  try {
+    A = await ambilAset();
+    if (x.foto === 'Ya' && !fotoCache.has(id)) Object.entries(await api('foto', { ids: [id] })).forEach(([k, v]) => fotoCache.set(k, v));
+    foto = fotoCache.get(id);
+  } catch (e) { if (urutan === urutanLihat) $('.layar-kartu', panel).textContent = e.message; return; }
+  if (urutan !== urutanLihat || !panel.isConnected) return;
+  const html = () => { const [w, h] = $('[name=ukuran]', panel).value.split('x'); return `<div class="kartu-set" style="--w:${w}mm;--h:${h}mm"><div class="pasang">${kartu(x, lihatJenis, A, foto, $('[name=terbit]', panel).value)}</div></div>`; };
+  const gambar = () => { $('.layar-kartu', panel).innerHTML = html(); if (cek.blok.length) $('.layar-kartu', panel).insertAdjacentHTML('beforeend', '<div class="cap-belum">BELUM BISA DICETAK</div>'); };
+  gambar();
+  $$('[name=ukuran], [name=terbit]', panel).forEach(el => el.onchange = () => { lokal.set('ukuran', $('[name=ukuran]', panel).value); gambar(); });
+  $('[data-print]', panel).onclick = coba(() => cetak(html()));
+}
+/** Saran nomor permit berikutnya: urutan terbesar + 1, bulan romawi, tahun berjalan. */
+function nomorBaru() {
+  const besar = Math.max(0, ...S.Permit.map(x => parseInt(x.no_permit, 10) || 0));
+  const kini = new Date();
+  return `${String(besar + 1).padStart(4, '0')}/HSE-MP/CGG/${['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'][kini.getMonth()]}/${kini.getFullYear()}`;
 }
 async function cekUnit(list) {
   const x = list.filter(r => bacaUnit(r.unit).length && r.unit_cek !== 'Ya');
@@ -873,14 +925,15 @@ async function kecilkanFoto(file) {
   URL.revokeObjectURL(img.src);
   return c.toDataURL('image/jpeg', 0.82);
 }
-function formPermit(r) {
+function formPermit(r, baru) {
+  const idBaru = baru ? uuid() : null;
   const punya = new Set(S.Permit.map(x => x.pekerja_id));
   const bebas = S.Pekerja.filter(p => !punya.has(p.id)).sort((a, b) => a.nama.localeCompare(b.nama));
-  if (!r && !bebas.length) return toast('Semua pekerja sudah punya data permit. Tambahkan pekerja dulu di Data Pekerja.');
-  const x = r || { zona: 'A/B/C' }, unit = Object.fromEntries(bacaUnit(x.unit));
+  if (!r && !baru && !bebas.length) return toast('Semua pekerja sudah punya data permit. Tambahkan pekerja dulu di Data Pekerja.');
+  const x = r || { zona: 'A/B/C', no_permit: nomorBaru() }, unit = Object.fromEntries(bacaUnit(x.unit));
   const semua = unik([...UNIT, ...Object.keys(unit)]).sort((a, b) => (UNIT.indexOf(a) + 99 * !UNIT.includes(a)) - (UNIT.indexOf(b) + 99 * !UNIT.includes(b)));
-  const f = dialog(`<h3>${r ? esc(r.p.nama) : 'Data permit baru'}</h3><div class="medan">
-    ${r ? '' : medan(['pekerja_id', 'Pekerja', bebas.map(p => [p.id, `${p.nama} (${p.nik})`])])}
+  const f = dialog(`<h3>${r ? esc(r.p.nama) : baru ? 'Pekerja baru' : 'Permit pekerja lama'}</h3>${baru ? `<p class="bagian">Data pekerja</p><div class="medan">${FORM.Pekerja().map(m => medan(m)).join('')}</div><p class="bagian">Mine Permit & Simper</p><p class="redup">Nomor permit sudah diisi urutan berikutnya, boleh diubah.</p>` : ''}<div class="medan">
+    ${r || baru ? '' : medan(['pekerja_id', 'Pekerja', bebas.map(p => [p.id, `${p.nama} (${p.nik})`])])}
     ${[['no_permit', 'No Mine Permit'], ['exp_permit', 'Berlaku sampai (Permit & Simper)', 'date'], ['no_kimper', 'No Simper / KIMPER'], ['simpol_jenis', 'Jenis SIM polisi'], ['simpol_no', 'No SIM polisi'], ['simpol_exp', 'SIM polisi berlaku sampai', 'date'], ['sio_no', 'No SIO'], ['sio_exp', 'SIO berlaku sampai', 'date'], ['zona', 'Zona akses'], ['phone', 'No telepon'], ['catatan', 'Catatan']].map(m => medan(m, x[m[0]])).join('')}
     <label class="penuh">Foto (setengah badan, latar putih)${x.foto === 'Ya' ? ' · sudah ada, pilih untuk mengganti' : ''}<input type="file" name="berkasFoto" accept="image/*"></label></div>
     <p class="bagian">Unit yang diizinkan (Simper)</p><div class="unit-pilih">${semua.map((u, i) => `<label><span>${esc(u)}</span><select data-unit="${esc(u)}"><option value="">-</option>${Object.keys(STATUS_UNIT).map(s => `<option ${unit[u] === s ? 'selected' : ''}>${s}</option>`).join('')}</select></label>`).join('')}</div>
@@ -888,10 +941,23 @@ function formPermit(r) {
     const berkas = form.elements.berkasFoto.files[0];
     if (berkas && !navigator.onLine) throw new Error('Unggah foto perlu sinyal');
     const gambar = berkas ? await kecilkanFoto(berkas) : '';
-    const pekerja_id = r ? r.pekerja_id : d.pekerja_id;
+    const sama = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
+    const pekerja_id = r ? r.pekerja_id : baru ? idBaru : d.pekerja_id;
+    for (const [k, nama] of [['no_permit', 'Nomor permit'], ['no_kimper', 'Nomor Simper']]) {
+      if (d[k] && !(r && sama(r[k], d[k])) && S.Permit.some(y => y.id !== pekerja_id && sama(y[k], d[k]))) throw new Error(nama + ' sudah dipakai orang lain');
+    }
+    if (baru) {
+      const orang = { id: idBaru };
+      FORM.Pekerja().forEach(([k]) => { orang[k] = String(d[k] || '').trim(); delete d[k]; });
+      const kurang = ['nik', 'nama', 'departemen', 'jabatan'].filter(k => !orang[k]);
+      if (kurang.length) throw new Error('Wajib diisi: ' + kurang.join(', '));
+      if (S.Pekerja.some(p => p.id !== idBaru && sama(p.nik, orang.nik))) throw new Error('NIK sudah terdaftar. Pakai "+ Permit pekerja lama".');
+      await ubahData('simpan', { tabel: 'Pekerja', data: orang });
+    }
     delete d.berkasFoto; delete d.cek;
     const data = { ...d, id: pekerja_id, pekerja_id, unit: $$('[data-unit]', form).filter(s => s.value).map(s => `${s.dataset.unit}:${s.value}`).join(';'), unit_cek: form.elements.cek.checked ? 'Ya' : 'Belum' };
     const hasil = await ubahData('simpan', { tabel: 'Permit', data });
+    lihatId = pekerja_id; fotoCache.delete(pekerja_id);
     if (gambar) { if (hasil?.antre) throw new Error('Data tersimpan di HP. Unggah foto setelah ada sinyal.'); await api('fotoSimpan', { id: pekerja_id, gambar }); await muat(); }
     if (!hasil?.antre) toast('Tersimpan');
   });
