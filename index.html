@@ -145,6 +145,11 @@ button,.tombol{border-radius:12px}input,select,textarea{border-radius:12px}
 .masuk .pasang-masuk{background:#fff;color:#0f6b5c;border:1px solid #0f6b5c;margin-top:10px}
 @media print{.mik{display:none}}
 
+.sandi-bungkus{position:relative;display:block}
+.sandi-bungkus input{padding-right:48px}
+.sandi-bungkus input::-ms-reveal{display:none}
+.sandi-bungkus button.mata,.masuk .sandi-bungkus button.mata{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:36px;margin:0;padding:0;display:grid;place-items:center;background:none;border:0;box-shadow:none;color:#155a70;cursor:pointer}
+.sandi-bungkus button.mata svg{width:22px;height:22px}
 .panel-id{margin:0 0 14px;scroll-margin-top:10px}
 .layar-kartu{position:relative;overflow:auto;margin:12px 0}
 .layar-kartu .kartu-set{width:max-content;margin:0 auto;zoom:1.35}
@@ -207,7 +212,7 @@ html:fullscreen{overflow:auto}
 <div id="app"></div>
 <dialog id="modal"></dialog>
 <div id="toast" popover="manual"></div>
-<script>window.CONFIG = { API_URL: 'https://script.google.com/macros/s/AKfycbyQuhR6YwnZQZ7gYSbYwcDFSH5FA89-XdBZ6fBi47TWhJ0sVDz-x_kTD2zUeHQTMCIaag/exec', APP_VERSION: '0.9.0-dev' };</script>
+<script>window.CONFIG = { API_URL: 'https://script.google.com/macros/s/AKfycbyQuhR6YwnZQZ7gYSbYwcDFSH5FA89-XdBZ6fBi47TWhJ0sVDz-x_kTD2zUeHQTMCIaag/exec', APP_VERSION: '0.10.0-dev' };</script>
 <script src="config.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
@@ -420,11 +425,33 @@ const namaKomp = id => cari('Kompetensi', id).nama || '-';
 const unik = a => [...new Set(a.filter(Boolean))].sort();
 const rupiah = v => v ? 'Rp ' + Number(v).toLocaleString('id-ID') : '';
 
+// tombol mata untuk mengintip password
+const MATA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.500-6.500 10-6.500S22 12 22 12s-3.500 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';
+const ikonMata = terlihat => MATA + (terlihat ? '<path d="M4 4l16 16"/>' : '') + '</svg>';
+function pasangMata(el) {
+  $$('input[type=password]', el).forEach(input => {
+    const bungkus = document.createElement('span'), b = document.createElement('button');
+    bungkus.className = 'sandi-bungkus';
+    b.type = 'button'; b.className = 'mata';
+    const atur = terlihat => {
+      input.type = terlihat ? 'text' : 'password';
+      b.innerHTML = ikonMata(terlihat);
+      b.title = terlihat ? 'Sembunyikan password' : 'Lihat password';
+      b.setAttribute('aria-label', b.title);
+    };
+    atur(false);
+    b.onclick = () => atur(input.type === 'password');
+    input.autocapitalize = 'off'; input.spellcheck = false;
+    input.replaceWith(bungkus);
+    bungkus.append(input, b);
+  });
+}
 function dialog(html, saatKirim) {
   const d = $('#modal');
   d.innerHTML = `<form>${html}<div class="aksi">${saatKirim ? '<button type="submit">Simpan</button>' : ''}<button type="button" class="luar" data-tutup>Tutup</button></div></form>`;
   $('[data-tutup]', d).onclick = () => d.close();
   const f = $('form', d);
+  pasangMata(f);
   f.onsubmit = coba(async e => {
     e.preventDefault();
     const b = e.submitter; if (b) b.disabled = true;
@@ -489,6 +516,7 @@ function layarMasuk() {
   if (location.hash.startsWith('#verifikasi=')) return halamanVerifikasi();
   $('#app').innerHTML = `<div class="layar-masuk"><div class="papan"><div class="gambar"><h2>Training &amp; Competency Management</h2><p>Matriks kompetensi, TNA, rencana pelatihan, dan monitoring sertifikasi.</p></div>
     <form class="masuk"><h1>Masuk</h1><p class="redup">SIMS Training · v${esc(CONFIG.APP_VERSION)}</p><label>Username<input name="username" autocomplete="username" required></label><label>Password<input name="sandi" type="password" autocomplete="current-password" required></label><button>Masuk</button></form></div></div>`;
+  pasangMata($('.masuk'));
   $('.masuk').onsubmit = coba(async e => {
     e.preventDefault();
     const b = $('.masuk button'); b.disabled = true;
