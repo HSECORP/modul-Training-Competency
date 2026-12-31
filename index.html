@@ -145,6 +145,20 @@ button,.tombol{border-radius:12px}input,select,textarea{border-radius:12px}
 .masuk .pasang-masuk{background:#fff;color:#0f6b5c;border:1px solid #0f6b5c;margin-top:10px}
 @media print{.mik{display:none}}
 
+#situs{display:flex;justify-content:flex-end;padding:8px 20px 0;margin:0;font-size:13px}#situs:empty{display:none}#situs label{display:flex;align-items:center;gap:8px;margin:0}#situs select{width:auto;max-width:240px;margin:0}
+.krt.kustom .latar-k{position:absolute;inset:0;width:100%;height:100%}
+.krt .el{position:absolute;box-sizing:border-box;text-align:center;line-height:1.2}
+.krt .el-data{text-align:left}
+.krt .el-jabatan,.krt .el-nama{overflow-wrap:anywhere}
+.krt .el-ttd img{display:inline-block;height:2.6em;max-width:100%;object-fit:contain}
+.krt .el-foto{overflow:hidden}.krt .el-foto img{width:100%;height:100%;object-fit:cover;object-position:50% 22%}
+.krt .el-foto.bentuk-bulat{border-radius:50%}.krt .el-foto.bentuk-segienam{clip-path:polygon(24% 0,76% 0,100% 50%,76% 100%,24% 100%,0 50%)}
+.krt.kustom table,#cetak .krt.kustom table{width:100%;background:#fff}
+.krt.kustom .el-unit.padat{zoom:.85}
+.editor{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;margin:10px 0}
+.kanvas{margin:0 auto;touch-action:none;user-select:none}.kanvas .el{cursor:move;outline:1px dashed #0006}.kanvas .el.dipilih{outline:2px solid #e8590c}.kanvas img{pointer-events:none}
+.atur{flex:1;min-width:200px}.atur input[type=range]{width:100%;padding:0}.atur input[type=color]{height:38px;padding:2px}
+.kosong-desain{width:300px;min-height:160px;display:grid;place-items:center;text-align:center;border:2px dashed var(--garis);border-radius:12px;padding:12px;box-sizing:border-box}
 .sandi-bungkus{position:relative;display:block}
 .sandi-bungkus input{padding-right:48px}
 .sandi-bungkus input::-ms-reveal{display:none}
@@ -212,7 +226,7 @@ html:fullscreen{overflow:auto}
 <div id="app"></div>
 <dialog id="modal"></dialog>
 <div id="toast" popover="manual"></div>
-<script>window.CONFIG = { API_URL: 'https://script.google.com/macros/s/AKfycbyQuhR6YwnZQZ7gYSbYwcDFSH5FA89-XdBZ6fBi47TWhJ0sVDz-x_kTD2zUeHQTMCIaag/exec', APP_VERSION: '0.10.0-dev' };</script>
+<script>window.CONFIG = { API_URL: 'https://script.google.com/macros/s/AKfycbyQuhR6YwnZQZ7gYSbYwcDFSH5FA89-XdBZ6fBi47TWhJ0sVDz-x_kTD2zUeHQTMCIaag/exec', APP_VERSION: '0.11.0-dev' };</script>
 <script src="config.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
@@ -227,15 +241,15 @@ const lokal = {
 };
 const uuid = () => crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16));
 
-const I = { permit: 'M3 5h18v14H3zM8 10a2 2 0 100 .1M5.500 16c.500-3 4.500-3 5 0M13 10h5M13 14h5', awareness: 'M3 10v4h4l8 5V5l-8 5zM18 9a4 4 0 010 6', capaian: 'M4 20V4M4 20h16M8 17v-5M12 17V8M16 17v-9', absensi: 'M9 4h6v3H9zM9 5H5v16h14V5h-4M8.500 14l2.500 2.500 4.500-5', dashboard: 'M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10', matriks: 'M4 4h16v16H4zM4 9.5h16M4 15h16M9.5 4v16', tna: 'M10.5 3a7.5 7.5 0 100 15 7.5 7.5 0 000-15zM16 16l5 5M8 13v-2M10.5 13V8M13 13v-4', plan: 'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4M8.5 15l2.5 2.5 4.5-5', sert: 'M12 3a6 6 0 100 12 6 6 0 000-12zM9.5 9l2 2 3.5-4M8.5 14L7 21l5-2.5 5 2.5-1.500-7', pekerja: 'M5 10a7 7 0 0114 0M3.5 10h17M10 3.500v3M14 3.500v3M8 11a4 4 0 008 0M4 21c1-6 15-6 16 0', kompetensi: 'M12 3l2.600 5.600 6 .700-4.500 4.100 1.200 6L12 16.400 6.700 19.400l1.200-6L3.400 9.300l6-.700z', users: 'M9 4a3.500 3.500 0 100 7 3.500 3.500 0 000-7zM2.500 20c.800-6 12.200-6 13 0M16 5a3 3 0 010 6M18 14.500c2.300.700 3.300 2.500 3.500 5.500' };
+const I = { situs: 'M12 21s-7-5.500-7-11a7 7 0 0114 0c0 5.500-7 11-7 11zM12 7.500a2.500 2.500 0 100 5 2.500 2.500 0 000-5z', permit: 'M3 5h18v14H3zM8 10a2 2 0 100 .1M5.500 16c.500-3 4.500-3 5 0M13 10h5M13 14h5', awareness: 'M3 10v4h4l8 5V5l-8 5zM18 9a4 4 0 010 6', capaian: 'M4 20V4M4 20h16M8 17v-5M12 17V8M16 17v-9', absensi: 'M9 4h6v3H9zM9 5H5v16h14V5h-4M8.500 14l2.500 2.500 4.500-5', dashboard: 'M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10', matriks: 'M4 4h16v16H4zM4 9.5h16M4 15h16M9.5 4v16', tna: 'M10.5 3a7.5 7.5 0 100 15 7.5 7.5 0 000-15zM16 16l5 5M8 13v-2M10.5 13V8M13 13v-4', plan: 'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4M8.5 15l2.5 2.5 4.5-5', sert: 'M12 3a6 6 0 100 12 6 6 0 000-12zM9.5 9l2 2 3.5-4M8.5 14L7 21l5-2.5 5 2.5-1.500-7', pekerja: 'M5 10a7 7 0 0114 0M3.5 10h17M10 3.500v3M14 3.500v3M8 11a4 4 0 008 0M4 21c1-6 15-6 16 0', kompetensi: 'M12 3l2.600 5.600 6 .700-4.500 4.100 1.200 6L12 16.400 6.700 19.400l1.200-6L3.400 9.300l6-.700z', users: 'M9 4a3.500 3.500 0 100 7 3.500 3.500 0 000-7zM2.500 20c.800-6 12.200-6 13 0M16 5a3 3 0 010 6M18 14.500c2.300.700 3.300 2.500 3.500 5.500' };
 const ikon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${I[k]}"/></svg>`;
 const ADM = ['ADMIN', 'HRGA'];
 const HAL = {
   dashboard: ['Dashboard', 'Beranda'], absensi: ['Absensi Pelatihan', 'Absensi'], awareness: ['Program Awareness', 'Awareness'], capaian: ['Dashboard Awareness', 'Capaian'], permit: ['Mine Permit & Simper', 'Permit'], matriks: ['Matriks Kompetensi', 'Matriks'], tna: ['Training Need Analysis', 'TNA'], plan: ['Training Plan', 'Plan'], sert: ['Sertifikasi', 'Sertifikat'],
-  pekerja: ['Data Pekerja', 'Pekerja'], kompetensi: ['Kompetensi', 'Kompetensi'], users: ['Pengguna', 'Pengguna']
+  pekerja: ['Data Pekerja', 'Pekerja'], kompetensi: ['Kompetensi', 'Kompetensi'], situs: ['Site & Desain Kartu', 'Site'], users: ['Pengguna', 'Pengguna']
 };
-const menuSaya = () => Object.keys(HAL).filter(k => k === 'absensi' || k === 'permit' ? ADM.includes(S.user.role) : k === 'awareness' ? [...ADM, 'DEPT_HEAD'].includes(S.user.role) : k === 'users' ? S.user.role === 'ADMIN' : k === 'kompetensi' || k === 'pekerja' ? S.user.role !== 'PEKERJA' : true);
-const bolehTulis = t => ({ Users: ['ADMIN'], Pekerja: ADM, Kompetensi: ADM, Matriks: [...ADM, 'DEPT_HEAD'], Penilaian: [...ADM, 'DEPT_HEAD', 'EVALUATOR'], Program: ADM, Peserta: ADM, Sertifikat: ADM, Kegiatan: [...ADM, 'DEPT_HEAD'], Permit: ADM })[t].includes(S.user.role);
+const menuSaya = () => Object.keys(HAL).filter(k => k === 'absensi' || k === 'permit' || k === 'situs' ? ADM.includes(S.user.role) : k === 'awareness' ? [...ADM, 'DEPT_HEAD'].includes(S.user.role) : k === 'users' ? S.user.role === 'ADMIN' : k === 'kompetensi' || k === 'pekerja' ? S.user.role !== 'PEKERJA' : true);
+const bolehTulis = t => ({ Users: ['ADMIN'], Pekerja: ADM, Kompetensi: ADM, Matriks: [...ADM, 'DEPT_HEAD'], Penilaian: [...ADM, 'DEPT_HEAD', 'EVALUATOR'], Program: ADM, Peserta: ADM, Sertifikat: ADM, Kegiatan: [...ADM, 'DEPT_HEAD'], Permit: ADM, Site: ['ADMIN'] })[t].includes(S.user.role);
 
 let token = lokal.get('token'), S = null, halaman = location.hash.slice(1) || 'dashboard';
 
@@ -287,6 +301,7 @@ async function api(action, extra = {}) {
     const r = await kirim({ action: 'login', ...sandiSementara });
     token = r.token; lokal.set('token', token);
   }
+  if (action === 'data') extra = { site: lokal.get('site') || '', ...extra };
   try { return await kirim({ action, token, ...extra }); }
   catch (e) { if (e.sesi) keluar(); throw e; }
 }
@@ -466,16 +481,42 @@ function dialog(html, saatKirim) {
 const opsiPekerja = () => S.Pekerja.map(p => [p.id, `${p.nama} (${p.nik})`]);
 const opsiKomp = () => S.Kompetensi.map(k => [k.id, k.nama]);
 const FORM = {
-  Pekerja: () => [['nik', 'NIK'], ['nama', 'Nama'], ['departemen', 'Departemen', 'saran'], ['jabatan', 'Jabatan', 'saran'], ['lokasi', 'Lokasi kerja'], ['email', 'Email', 'email']],
+  Pekerja: () => [['nik', 'NIK'], ['nama', 'Nama'], ['departemen', 'Departemen', 'saran'], ['jabatan', 'Jabatan', 'saran'], ['lokasi', 'Lokasi kerja'], ['email', 'Email', 'email'], ...medanSite('- belum diatur -')],
   Kompetensi: () => [['nama', 'Nama kompetensi'], ['kategori', 'Kategori', ['Teknis', 'Keselamatan', 'Operasional', 'Manajerial', 'Sertifikasi Wajib']], ['perlu_sertifikat', 'Perlu sertifikat?', ['Tidak', 'Ya']]],
   Matriks: () => [['departemen', 'Departemen', 'saran'], ['jabatan', 'Jabatan', 'saran'], ['kompetensi_id', 'Kompetensi', opsiKomp()], ['level_min', 'Level minimum (1-4)', ['3', '1', '2', '4']], ['wajib', 'Wajib?', ['Ya', 'Tidak']]],
   Penilaian: () => [['pekerja_id', 'Pekerja', opsiPekerja()], ['kompetensi_id', 'Kompetensi', opsiKomp()], ['level', 'Level aktual', [['0', '0 - Belum mampu'], ['1', '1 - Dasar'], ['2', '2 - Perlu pendampingan'], ['3', '3 - Mandiri'], ['4', '4 - Ahli']]], ['tanggal', 'Tanggal penilaian', 'date'], ['bukti', 'Bukti (pelatihan, ujian, pengalaman)', 'area'], ['rekomendasi', 'Rekomendasi', ['', 'Pelatihan baru', 'Pelatihan penyegaran', 'Uji kompetensi', 'Perpanjangan sertifikasi', 'Pendampingan kerja']]],
-  Kegiatan: () => [['jenis', 'Jenis kegiatan', JENIS.map(j => [j, namaJenis(j)])], ['topik', 'Topik / materi'], ['tanggal', 'Tanggal', 'date'], S.user.role === 'DEPT_HEAD' ? ['departemen', 'Departemen', [S.user.departemen]] : ['departemen', 'Departemen peserta (kosong = semua)', 'saran'], ['lokasi', 'Lokasi'], ['pemateri', 'Pemateri'], ['catatan', 'Catatan', 'area']],
-  Program: () => [['kode', 'Kode'], ['nama', 'Nama pelatihan'], ['kompetensi_id', 'Kompetensi', [['', '-'], ...opsiKomp()]], ['departemen', 'Departemen (kosong = semua)', 'saran'], ['tanggal', 'Tanggal', 'date'], ['lokasi', 'Lokasi'], ['instruktur', 'Instruktur / lembaga'], ['metode', 'Metode', ['Kelas', 'Praktik lapangan', 'On the job', 'Online']], ['prioritas', 'Prioritas', ['Tinggi', 'Sedang', 'Rendah']], ['anggaran', 'Anggaran (Rp)', 'number'], ['biaya_aktual', 'Biaya aktual (Rp)', 'number'], ['tujuan', 'Tujuan dan materi', 'area']],
+  Kegiatan: () => [['jenis', 'Jenis kegiatan', JENIS.map(j => [j, namaJenis(j)])], ['topik', 'Topik / materi'], ['tanggal', 'Tanggal', 'date'], S.user.role === 'DEPT_HEAD' ? ['departemen', 'Departemen', [S.user.departemen]] : ['departemen', 'Departemen peserta (kosong = semua)', 'saran'], ['lokasi', 'Lokasi'], ['pemateri', 'Pemateri'], ...medanSite('Semua site'), ['catatan', 'Catatan', 'area']],
+  Program: () => [['kode', 'Kode'], ['nama', 'Nama pelatihan'], ['kompetensi_id', 'Kompetensi', [['', '-'], ...opsiKomp()]], ['departemen', 'Departemen (kosong = semua)', 'saran'], ['tanggal', 'Tanggal', 'date'], ['lokasi', 'Lokasi'], ...medanSite('Semua site'), ['instruktur', 'Instruktur / lembaga'], ['metode', 'Metode', ['Kelas', 'Praktik lapangan', 'On the job', 'Online']], ['prioritas', 'Prioritas', ['Tinggi', 'Sedang', 'Rendah']], ['anggaran', 'Anggaran (Rp)', 'number'], ['biaya_aktual', 'Biaya aktual (Rp)', 'number'], ['tujuan', 'Tujuan dan materi', 'area']],
   Peserta: () => [['pekerja_id', 'Pekerja', opsiPekerja()], ['hadir', 'Hadir?', ['', 'Ya', 'Tidak']], ['pre_test', 'Nilai pre-test', 'number'], ['post_test', 'Nilai post-test', 'number'], ['hasil', 'Hasil', ['', 'Kompeten', 'Belum kompeten']], ['efektivitas', 'Evaluasi efektivitas', 'area']],
   Sertifikat: () => [['pekerja_id', 'Pekerja', opsiPekerja()], ['kompetensi_id', 'Sertifikasi', opsiKomp()], ['nomor', 'Nomor sertifikat'], ['penerbit', 'Lembaga penerbit'], ['terbit', 'Tanggal terbit', 'date'], ['kedaluwarsa', 'Berlaku sampai (kosong = seumur hidup)', 'date'], ['verifikasi', 'Verifikasi', ['Menunggu Verifikasi', 'Terverifikasi', 'Tidak Valid']], ['perpanjangan', 'Sedang diperpanjang?', ['Tidak', 'Ya']]],
-  Users: () => [['username', 'Username'], ['nama', 'Nama'], ['role', 'Peran', ['HRGA', 'DEPT_HEAD', 'EVALUATOR', 'MANAGEMENT', 'PEKERJA', 'ADMIN']], ['departemen', 'Departemen', 'saran'], ['nik', 'NIK (peran Pekerja)'], ['email', 'Email', 'email'], ['aktif', 'Aktif?', ['Ya', 'Tidak']], ['sandi', 'Password awal / reset (min. 8)', 'password']]
+  Users: () => [['username', 'Username'], ['nama', 'Nama'], ['role', 'Peran', ['HRGA', 'DEPT_HEAD', 'EVALUATOR', 'MANAGEMENT', 'PEKERJA', 'ADMIN']], ['departemen', 'Departemen', 'saran'], ['nik', 'NIK (peran Pekerja)'], ['site_id', 'Site (tidak berlaku untuk Admin)', opsiSite('Semua site (pusat)')], ['email', 'Email', 'email'], ['aktif', 'Aktif?', ['Ya', 'Tidak']], ['sandi', 'Password awal / reset (min. 8)', 'password']],
+  Site: () => [['kode', 'Kode site (singkat)'], ['nama', 'Nama site'], ['ktt', 'Nama Kepala Teknik Tambang'], ['kode_nomor', 'Kode pada nomor permit (mis. CGG)'], ['aktif', 'Aktif?', ['Ya', 'Tidak']]]
 };
+
+/* ---------- Multi-site ---------- */
+const daftarSite = () => S.Site || [];
+const namaSite = id => (daftarSite().find(x => x.id === id) || {}).nama || '';
+const siteDipilih = () => S.user.site_id || S.siteAktif || '';
+const opsiSite = kosong => [['', kosong], ...daftarSite().map(x => [x.id, x.nama])];
+// pengguna yang terikat satu site tidak perlu memilih: server mengisinya
+const medanSite = kosong => !daftarSite().length || S.user.site_id ? [] : [['site_id', 'Site', opsiSite(kosong)]];
+async function gantiSite(id) {
+  if (!navigator.onLine) throw new Error('Ganti site perlu sinyal');
+  await sinkron();
+  await hitungAntrean();
+  if (antreanJumlah) throw new Error('Kirim dulu data yang masih menunggu, lalu ganti site');
+  const lama = lokal.get('site');
+  lokal.set('site', id);
+  try { await muat(); } catch (e) { lokal.set('site', lama); throw e; }
+  tampil();
+}
+function pilihanSite() {
+  const el = $('#situs'); if (!el) return;
+  if (!daftarSite().length) { el.innerHTML = ''; return; }
+  if (S.user.site_id) { el.innerHTML = `<span>Site: <b>${esc(namaSite(S.user.site_id))}</b></span>`; return; }
+  el.innerHTML = `<label>Site <select>${opsiSite('Semua site').map(([v, t]) => `<option value="${esc(v)}" ${v === siteDipilih() ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
+  $('select', el).onchange = e => coba(gantiSite)(e.target.value).finally(pilihanSite);
+}
 const sumberSaran = n => unik([...S.Pekerja.map(p => p[n]), ...(S.Matriks || []).map(m => m[n])]);
 function medan([k, l, jenis], v) {
   if (Array.isArray(jenis)) {
@@ -488,7 +529,7 @@ function medan([k, l, jenis], v) {
 }
 function form(tabel, awal = {}, judul, selesai) {
   const kunci = `draf:${S.user.username}:${tabel}:${awal.id || awal.program_id || 'baru'}`;
-  const draf = lokal.get(kunci), isi = { ...awal, ...draf };
+  const draf = lokal.get(kunci), isi = { ...(awal.id || tabel === 'Users' ? {} : { site_id: siteDipilih() }), ...awal, ...draf };
   const id = awal.id || draf?.id || uuid();
   const f = dialog(`<h3>${esc(judul || (awal.id ? 'Revisi data' : 'Tambah data'))}</h3>
     ${draf ? '<div class="ingat">Draf yang belum disimpan dipulihkan. <button type="button" class="kecil luar" data-buang>Buang draf</button></div>' : ''}
@@ -519,7 +560,7 @@ function layarMasuk() {
   pasangMata($('.masuk'));
   $('.masuk').onsubmit = coba(async e => {
     e.preventDefault();
-    const b = $('.masuk button'); b.disabled = true;
+    const b = $('.masuk button:not(.mata)'); b.disabled = true;
     try {
       const d = Object.fromEntries(new FormData(e.target)), nama = d.username.trim().toLowerCase();
       try {
@@ -560,7 +601,7 @@ function mulai() {
   const link = (k, pendek) => `<a href="#${k}" data-h="${k}">${ikon(k)}${pendek ? `<span>${HAL[k][1]}</span>` : HAL[k][0]}</a>`;
   $('#app').innerHTML = `<div class="tata"><nav><div class="logo"><img src="data:image/png;base64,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" alt="" width="44" height="44"><div><div class="merek">SIMS Training</div><div class="versi">${esc(S.user.role.replace('_', ' '))} · v${esc(CONFIG.APP_VERSION)}</div></div></div>
     ${menu.map(k => link(k)).join('')}<a href="#" id="sandi">Ganti password</a><a href="#" id="keluar">Keluar (${esc(S.user.nama)})</a></nav>
-    <div class="isi"><div id="status"></div><main></main></div>
+    <div class="isi"><div id="status"></div><div id="situs"></div><main></main></div>
     <div class="bawah">${(ADM.includes(S.user.role) ? ['dashboard', 'absensi', 'awareness', 'capaian'] : ['dashboard', 'capaian', 'plan', 'sert']).map(k => link(k, true)).join('')}<a href="#" id="lainnya">${ikon('matriks')}<span>Menu</span></a></div></div>`;
   $$('[data-h]').forEach(a => a.onclick = e => { e.preventDefault(); buka(a.dataset.h); });
   $('#lainnya').onclick = e => { e.preventDefault(); $('nav').classList.toggle('buka'); };
@@ -585,7 +626,8 @@ function tampil() {
   if (!menuSaya().includes(halaman)) halaman = 'dashboard';
   $$('[data-h]').forEach(a => a.classList.toggle('aktif', a.dataset.h === halaman));
   lencana();
-  ({ dashboard, absensi, awareness, capaian, permit, matriks, tna, plan, sert, pekerja, kompetensi, users })[halaman]();
+  pilihanSite();
+  ({ dashboard, absensi, awareness, capaian, permit, matriks, tna, plan, sert, pekerja, kompetensi, situs, users })[halaman]();
 }
 
 /* ---------- Tabel umum: cari, filter, tambah, revisi, hapus, CSV ---------- */
@@ -916,22 +958,22 @@ async function lihatKartu(id, gulir) {
   $('[data-cekunit]', panel)?.addEventListener('click', coba(() => cekUnit([x])));
   let A, foto;
   try {
-    A = await ambilAset();
+    A = await ambilBahan([x.p.site_id]);
     if (x.foto === 'Ya' && !fotoCache.has(id)) Object.entries(await api('foto', { ids: [id] })).forEach(([k, v]) => fotoCache.set(k, v));
     foto = fotoCache.get(id);
   } catch (e) { if (urutan === urutanLihat) $('.layar-kartu', panel).textContent = e.message; return; }
   if (urutan !== urutanLihat || !panel.isConnected) return;
   const html = () => { const [w, h] = $('[name=ukuran]', panel).value.split('x'); return `<div class="kartu-set" style="--w:${w}mm;--h:${h}mm"><div class="pasang">${kartu(x, lihatJenis, A, foto, $('[name=terbit]', panel).value)}</div></div>`; };
-  const gambar = () => { $('.layar-kartu', panel).innerHTML = html(); if (cek.blok.length) $('.layar-kartu', panel).insertAdjacentHTML('beforeend', '<div class="cap-belum">BELUM BISA DICETAK</div>'); };
+  const gambar = () => { try { $('.layar-kartu', panel).innerHTML = html(); } catch (e) { $('.layar-kartu', panel).textContent = e.message; $('[data-print]', panel).disabled = true; return; } if (cek.blok.length) $('.layar-kartu', panel).insertAdjacentHTML('beforeend', '<div class="cap-belum">BELUM BISA DICETAK</div>'); };
   gambar();
   $$('[name=ukuran], [name=terbit]', panel).forEach(el => el.onchange = () => { lokal.set('ukuran', $('[name=ukuran]', panel).value); gambar(); });
   $('[data-print]', panel).onclick = coba(() => cetak(html()));
 }
 /** Saran nomor permit berikutnya: urutan terbesar + 1, bulan romawi, tahun berjalan. */
-function nomorBaru() {
-  const besar = Math.max(0, ...S.Permit.map(x => parseInt(x.no_permit, 10) || 0));
-  const kini = new Date();
-  return `${String(besar + 1).padStart(4, '0')}/HSE-MP/CGG/${['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'][kini.getMonth()]}/${kini.getFullYear()}`;
+function nomorBaru(site) {
+  const besar = Math.max(Number(S.noPermitAkhir) || 0, ...S.Permit.map(x => parseInt(x.no_permit, 10) || 0));
+  const kini = new Date(), kode = (daftarSite().find(x => x.id === site) || {}).kode_nomor || 'CGG';
+  return `${String(besar + 1).padStart(4, '0')}/HSE-MP/${kode}/${['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'][kini.getMonth()]}/${kini.getFullYear()}`;
 }
 async function cekUnit(list) {
   const x = list.filter(r => bacaUnit(r.unit).length && r.unit_cek !== 'Ya');
@@ -958,9 +1000,9 @@ function formPermit(r, baru) {
   const punya = new Set(S.Permit.map(x => x.pekerja_id));
   const bebas = S.Pekerja.filter(p => !punya.has(p.id)).sort((a, b) => a.nama.localeCompare(b.nama));
   if (!r && !baru && !bebas.length) return toast('Semua pekerja sudah punya data permit. Tambahkan pekerja dulu di Data Pekerja.');
-  const x = r || { zona: 'A/B/C', no_permit: nomorBaru() }, unit = Object.fromEntries(bacaUnit(x.unit));
+  const x = r || { zona: 'A/B/C', no_permit: nomorBaru(siteDipilih()) }, unit = Object.fromEntries(bacaUnit(x.unit));
   const semua = unik([...UNIT, ...Object.keys(unit)]).sort((a, b) => (UNIT.indexOf(a) + 99 * !UNIT.includes(a)) - (UNIT.indexOf(b) + 99 * !UNIT.includes(b)));
-  const f = dialog(`<h3>${r ? esc(r.p.nama) : baru ? 'Pekerja baru' : 'Permit pekerja lama'}</h3>${baru ? `<p class="bagian">Data pekerja</p><div class="medan">${FORM.Pekerja().map(m => medan(m)).join('')}</div><p class="bagian">Mine Permit & Simper</p><p class="redup">Nomor permit sudah diisi urutan berikutnya, boleh diubah.</p>` : ''}<div class="medan">
+  const f = dialog(`<h3>${r ? esc(r.p.nama) : baru ? 'Pekerja baru' : 'Permit pekerja lama'}</h3>${baru ? `<p class="bagian">Data pekerja</p><div class="medan">${FORM.Pekerja().map(m => medan(m, m[0] === 'site_id' ? siteDipilih() : undefined)).join('')}</div><p class="bagian">Mine Permit & Simper</p><p class="redup">Nomor permit sudah diisi urutan berikutnya, boleh diubah.</p>` : ''}<div class="medan">
     ${r || baru ? '' : medan(['pekerja_id', 'Pekerja', bebas.map(p => [p.id, `${p.nama} (${p.nik})`])])}
     ${[['no_permit', 'No Mine Permit'], ['exp_permit', 'Berlaku sampai (Permit & Simper)', 'date'], ['no_kimper', 'No Simper / KIMPER'], ['simpol_jenis', 'Jenis SIM polisi'], ['simpol_no', 'No SIM polisi'], ['simpol_exp', 'SIM polisi berlaku sampai', 'date'], ['sio_no', 'No SIO'], ['sio_exp', 'SIO berlaku sampai', 'date'], ['zona', 'Zona akses'], ['phone', 'No telepon'], ['catatan', 'Catatan']].map(m => medan(m, x[m[0]])).join('')}
     <label class="penuh">Foto (setengah badan, latar putih)${x.foto === 'Ya' ? ' · sudah ada, pilih untuk mengganti' : ''}<input type="file" name="berkasFoto" accept="image/*"></label></div>
@@ -992,34 +1034,92 @@ function formPermit(r, baru) {
   if (r) f.querySelector('.aksi:last-child').insertAdjacentHTML('beforeend', '<button type="button" class="bahaya" data-hapuspermit>Hapus data permit</button>');
   $('[data-hapuspermit]', f)?.addEventListener('click', () => { $('#modal').close(); hapus('Permit', r.id); });
 }
+// template bawaan (hasil impor Excel); boleh tidak ada bila semua sisi sudah diunggah
 async function ambilAset() {
   let a = await cacheAmbil('aset').catch(() => null);
   if (navigator.onLine) { try { a = await api('aset'); await cacheSimpan('aset', a); } catch (e) { if (!a) throw e; } }
-  if (!a?.header) throw new Error('Template kartu belum ada. Lakukan "Impor dari Excel" sekali (Admin).');
-  return a;
+  return a?.header ? a : null;
+}
+const desainCache = new Map();
+async function ambilDesain(induk) {
+  const versi = S.desainVersi?.[induk];
+  if (!versi) return {};
+  let d = desainCache.get(induk) || await cacheAmbil('desain:' + induk).catch(() => null);
+  if (d?.versi !== versi && navigator.onLine) {
+    try { d = { versi, isi: await api('desain', { induk }) }; await cacheSimpan('desain:' + induk, d); } catch (e) { if (!d) throw e; }
+  }
+  if (!d) throw new Error('Desain kartu belum tersimpan di HP ini. Sambungkan internet sekali.');
+  desainCache.set(induk, d);
+  return d.isi;
+}
+/** Bahan cetak untuk beberapa site sekaligus. */
+async function ambilBahan(sites) {
+  const per = {};
+  for (const id of ['umum', ...unik(sites)]) per[id] = await ambilDesain(id);
+  return { dasar: await ambilAset(), per };
 }
 const UKURAN = { '54x86': 'ID card 54 × 86 mm', '70x104': 'Besar 70 × 104 mm' };
-function kartu(x, jenis, A, foto, terbit) {
-  const info = JSON.parse(A.info || '{}');
-  const baris = v => v.map(([a, b]) => `<div class="kb"><span>${a}</span><b>: ${esc(b || '')}</b></div>`).join('');
-  const depan = `<div class="krt depan"><div class="kepala-k"><img class="latar" src="${A.header}" alt="">${jenis === 'simper' ? `<img class="judul-simper" src="${A.judul_simper}" alt="KIMPER">` : ''}<div class="hex">${foto ? `<img src="${foto}" alt="foto">` : ''}</div></div>
+const barisData = v => v.map(([a, b]) => `<div class="kb"><span>${a}</span><b>: ${esc(b || '')}</b></div>`).join('');
+const isiData = (x, jenis) => jenis === 'permit' ? barisData([['ID NO', x.p.nik], ['Reg NO', x.no_permit], ['Phone', x.phone], ['EXP Date', tglKartu(x.exp_permit)]]) : barisData([['SIMPOL', x.simpol_jenis], ['Reg NO', x.no_kimper], ['EXP Date', tglKartu(x.exp_permit)]]);
+const tabelSim = x => `<table><tr><th colspan="2">GOLONGAN</th></tr><tr><td>NO SIMPOL</td><td>${esc(x.simpol_no)}</td></tr><tr><td>EXP DATE</td><td>${x.simpol_exp ? esc(tglKartu(x.simpol_exp)) : ''}</td></tr><tr><td>NO SIO</td><td>${esc(x.sio_no)}</td></tr><tr><td>EXP DATE</td><td>${x.sio_exp ? esc(tglKartu(x.sio_exp)) : ''}</td></tr></table>`;
+const tabelUnit = x => `<table><tr><th colspan="2">KIMPER</th></tr><tr><td class="tengah">EQUIPMENT</td><td class="tengah">STATUS</td></tr>${bacaUnit(x.unit).map(([u, s]) => `<tr><td class="tengah"><b>${esc(u)}</b></td><td class="tengah" style="background:${STATUS_UNIT[s] || '#fff'}"><b>${esc(s)}</b></td></tr>`).join('')}</table>`;
+
+/* Posisi elemen pada desain unggahan, dalam persen lebar (x, w) dan tinggi (y, h) kartu; s = ukuran huruf. */
+const SISI = { permit_depan: 'Mine Permit - depan', permit_belakang: 'Mine Permit - belakang', simper_depan: 'Simper - depan', simper_belakang: 'Simper - belakang' };
+const NAMA_EL = { foto: 'Foto', nama: 'Nama', jabatan: 'Jabatan', data: 'Data (nomor & masa berlaku)', ttd: 'Tanda tangan KTT', zona: 'Zona akses', sim: 'Tabel SIM polisi / SIO', unit: 'Tabel unit' };
+const DEPAN = { foto: { x: 28, y: 20, w: 44, h: 32, bentuk: 'kotak' }, nama: { x: 4, y: 54, w: 92, s: 6, warna: '#000000' }, jabatan: { x: 12, y: 60, w: 76, s: 4.200, warna: '#000000' }, data: { x: 12, y: 66, w: 84, s: 4, warna: '#000000' }, ttd: { x: 15, y: 81, w: 70, s: 3.600, warna: '#000000' } };
+const TATA = { permit_depan: DEPAN, permit_belakang: { zona: { x: 10, y: 45, w: 80, s: 6, warna: '#000000' } }, simper_depan: DEPAN, simper_belakang: { sim: { x: 8, y: 5, w: 70, s: 3.500, warna: '#000000' }, unit: { x: 8, y: 30, w: 84, s: 3.200, warna: '#000000' } } };
+const salinTata = (sisi, simpanan) => Object.fromEntries(Object.entries(TATA[sisi]).map(([k, v]) => [k, { tampil: true, ...v, ...simpanan?.[k] }]));
+const bacaTata = d => { try { return JSON.parse(d?.tata || '{}'); } catch { return {}; } };
+
+function isiElemen(k, x, jenis, foto, terbit, ktt, ttd) {
+  if (k === 'foto') return foto ? `<img src="${foto}" alt="foto">` : '';
+  if (k === 'nama') return esc(x.p.nama);
+  if (k === 'jabatan') return esc(x.p.jabatan);
+  if (k === 'data') return isiData(x, jenis);
+  if (k === 'zona') return `<b>ZONA ${esc(x.zona || 'A/B/C')}</b>`;
+  if (k === 'sim') return tabelSim(x);
+  if (k === 'unit') return tabelUnit(x);
+  return `Kepala Teknik Tambang<br>${esc(ktt)}<br>${ttd ? `<img src="${ttd}" alt="tanda tangan">` : '<br><br>'}<br>${esc(tglKartu(terbit))}`;
+}
+function sisiUnggahan(sisi, latar, tata, x, jenis, foto, terbit, ktt, ttd) {
+  return `<div class="krt kustom"><img class="latar-k" src="${latar}" alt="">${Object.entries(salinTata(sisi, tata)).map(([k, e]) => !e.tampil ? '' :
+    `<div class="el el-${k} ${k === 'foto' ? 'bentuk-' + esc(e.bentuk) : ''} ${k === 'unit' && bacaUnit(x.unit).length > 7 ? 'padat' : ''}" data-el="${k}" style="left:${+e.x}%;top:${+e.y}%;width:${+e.w}%;${k === 'foto' ? `height:${+e.h}%` : `font-size:calc(var(--w)*${+e.s / 100});color:${/^#[0-9a-f]{6}$/i.test(e.warna) ? e.warna : '#000'}`}">${isiElemen(k, x, jenis, foto, terbit, ktt, ttd)}</div>`).join('')}</div>`;
+}
+function bawaanDepan(x, jenis, A, foto, terbit, ktt, ttd) {
+  return `<div class="krt depan"><div class="kepala-k"><img class="latar" src="${A.header}" alt="">${jenis === 'simper' ? `<img class="judul-simper" src="${A.judul_simper}" alt="KIMPER">` : ''}<div class="hex">${foto ? `<img src="${foto}" alt="foto">` : ''}</div></div>
     <div class="nama">${esc(x.p.nama)}</div><div class="jab">${esc(x.p.jabatan)}</div>
-    <div class="data">${jenis === 'permit' ? baris([['ID NO', x.p.nik], ['Reg NO', x.no_permit], ['Phone', x.phone], ['EXP Date', tglKartu(x.exp_permit)]]) : baris([['SIMPOL', x.simpol_jenis], ['Reg NO', x.no_kimper], ['EXP Date', tglKartu(x.exp_permit)]])}</div>
-    <div class="ttd">Kepala Teknik Tambang<br>${esc(info.ktt)}<br><img src="${A.ttd}" alt="tanda tangan"><br>${esc(tglKartu(terbit))}</div></div>`;
-  if (jenis === 'permit') return depan + `<div class="krt"><img class="penuh-l" src="${A.hotline}" alt="Emergency hotline"><div class="zona">ZONA ${esc(x.zona || 'A/B/C')}</div><img class="syarat" src="${A.syarat}" alt="Terms and conditions"></div>`;
+    <div class="data">${isiData(x, jenis)}</div>
+    <div class="ttd">Kepala Teknik Tambang<br>${esc(ktt)}<br>${ttd ? `<img src="${ttd}" alt="tanda tangan">` : ''}<br>${esc(tglKartu(terbit))}</div></div>`;
+}
+function bawaanBelakang(x, jenis, A) {
+  if (jenis === 'permit') return `<div class="krt"><img class="penuh-l" src="${A.hotline}" alt="Emergency hotline"><div class="zona">ZONA ${esc(x.zona || 'A/B/C')}</div><img class="syarat" src="${A.syarat}" alt="Terms and conditions"></div>`;
   const unit = bacaUnit(x.unit);
-  return depan + `<div class="krt belakang ${unit.length > 7 ? 'padat' : ''}"><table><tr><th colspan="2">GOLONGAN</th></tr><tr><td>NO SIMPOL</td><td>${esc(x.simpol_no)}</td></tr><tr><td>EXP DATE</td><td>${x.simpol_exp ? esc(tglKartu(x.simpol_exp)) : ''}</td></tr><tr><td>NO SIO</td><td>${esc(x.sio_no)}</td></tr><tr><td>EXP DATE</td><td>${x.sio_exp ? esc(tglKartu(x.sio_exp)) : ''}</td></tr></table>
+  return `<div class="krt belakang ${unit.length > 7 ? 'padat' : ''}"><table><tr><th colspan="2">GOLONGAN</th></tr><tr><td>NO SIMPOL</td><td>${esc(x.simpol_no)}</td></tr><tr><td>EXP DATE</td><td>${x.simpol_exp ? esc(tglKartu(x.simpol_exp)) : ''}</td></tr><tr><td>NO SIO</td><td>${esc(x.sio_no)}</td></tr><tr><td>EXP DATE</td><td>${x.sio_exp ? esc(tglKartu(x.sio_exp)) : ''}</td></tr></table>
     <table><tr><th colspan="2">KIMPER</th></tr><tr><td class="tengah">EQUIPMENT</td><td class="tengah">STATUS</td></tr>${unit.map(([u, s]) => `<tr><td class="tengah"><b>${esc(u)}</b></td><td class="tengah" style="background:${STATUS_UNIT[s] || '#fff'}"><b>${esc(s)}</b></td></tr>`).join('')}</table>
     <div class="bawah-k"><img class="cap" src="${A.cap}" alt=""><div class="legenda"><i style="background:#00b050"></i>FULL<br><i style="background:#ff0000"></i>Restricted<br><i style="background:#ffd966"></i>Temporary</div>
     <div>1. KIMPER wajid dibawa saat mengoprasikan<br>2. KIMPER tidak dapat digunakan oleh orang lain</div><div class="tengah">PELANGGARAN<div class="kotak"><i>1</i><i>2</i><i>3</i></div></div></div>
     <div class="denda">BIAYA PERGANTIAN KIMPER HILANG RP 50.000 -</div></div>`;
+}
+/** Satu orang: depan + belakang. Gambar unggahan site didahulukan, lalu desain umum, lalu template bawaan. */
+function kartu(x, jenis, bahan, foto, terbit) {
+  const site = daftarSite().find(y => y.id === x.p.site_id), A = bahan.dasar;
+  const milik = bahan.per[x.p.site_id] || {}, umum = bahan.per.umum || {};
+  const ktt = site?.ktt || (A ? JSON.parse(A.info || '{}').ktt : '') || '';
+  const ttd = milik.ttd || umum.ttd || A?.ttd || '';
+  return ['depan', 'belakang'].map(muka => {
+    const sisi = `${jenis}_${muka}`, sumber = milik[sisi] ? milik : umum[sisi] ? umum : null;
+    if (sumber) return sisiUnggahan(sisi, sumber[sisi], bacaTata(sumber)[sisi], x, jenis, foto, terbit, ktt, ttd);
+    if (!A) throw new Error(`Belum ada desain ${SISI[sisi]}. Unggah di menu "Site & Desain Kartu".`);
+    return muka === 'depan' ? bawaanDepan(x, jenis, A, foto, terbit, ktt, ttd) : bawaanBelakang(x, jenis, A);
+  }).join('');
 }
 async function pratinjau(list, jenis) {
   const nama = jenis === 'permit' ? 'Mine Permit' : 'Simper';
   const cek = list.map(x => ({ x, ...periksaKartu(x, jenis) })), boleh = cek.filter(c => !c.blok.length).map(c => c.x);
   const catatan = cek.filter(c => c.blok.length || c.ingat.length).map(c => `<li><b>${esc(c.x.p.nama)}</b>: ${c.blok.length ? 'tidak dicetak, ' + esc(c.blok.join(', ')) : 'perhatikan, ' + esc(c.ingat.join(', '))}</li>`).join('');
   if (boleh.length > 40) throw new Error('Maksimal 40 orang sekali cetak');
-  const A = boleh.length ? await ambilAset() : null;
+  const A = boleh.length ? await ambilBahan(boleh.map(x => x.p.site_id)) : null;
   const ids = boleh.filter(x => x.foto === 'Ya').map(x => x.id);
   const foto = ids.length ? await api('foto', { ids }) : {};
   const f = dialog(`<h3>Cetak ${nama}</h3>${catatan ? `<div class="ingat"><ul>${catatan}</ul></div>` : ''}
@@ -1032,7 +1132,7 @@ async function pratinjau(list, jenis) {
 }
 // berkas impor dibuat dari Excel; dikirim bertahap agar tidak terputus
 function imporPermit() {
-  const f = dialog(`<h3>Impor dari Excel</h3><p class="redup">Pilih berkas <b>IMPOR-MinePermit-SLS.json</b>. Data yang sudah ada tidak ditimpa. Perlu sinyal; biarkan halaman tetap terbuka.</p><input type="file" accept=".json,application/json" data-berkas><p id="kemajuan"></p>`);
+  const f = dialog(`<h3>Impor dari Excel</h3><p class="redup">Pilih berkas <b>IMPOR-MinePermit-SLS.json</b>. Data yang sudah ada tidak ditimpa. Perlu sinyal; biarkan halaman tetap terbuka.</p><div class="medan">${medanSite('- belum diatur -').map(m => medan(m, siteDipilih())).join('')}</div><input type="file" accept=".json,application/json" data-berkas><p id="kemajuan"></p>`);
   $('[data-berkas]', f).onchange = coba(async e => {
     const isi = JSON.parse(await e.target.files[0].text());
     if (!Array.isArray(isi.baris)) throw new Error('Berkas tidak dikenali');
@@ -1040,7 +1140,7 @@ function imporPermit() {
     let baru = 0, lewat = 0;
     try {
       for (let i = 0; i < isi.baris.length; i += 20) {
-        const r = await api('permitImpor', { baris: isi.baris.slice(i, i + 20), aset: i ? undefined : isi.aset });
+        const r = await api('permitImpor', { baris: isi.baris.slice(i, i + 20), aset: i ? undefined : isi.aset, site_id: $('[name=site_id]', f)?.value || '' });
         baru += r.baru; lewat += r.lewat;
         $('#kemajuan').textContent = `${Math.min(i + 20, isi.baris.length)} dari ${isi.baris.length} diproses · ${baru} baru · ${lewat} dilewati`;
       }
@@ -1072,7 +1172,7 @@ function dariTNA() {
   if (!grup.length) return toast('Tidak ada kesenjangan kompetensi');
   dialog(`<h3>Buat Training Plan dari TNA</h3><div class="medan">${medan(['g', 'Kebutuhan', grup])}</div><p class="redup">Peserta yang belum memenuhi otomatis dimasukkan.</p>`, async d => {
     const [kompetensi_id, departemen] = d.g.split('|');
-    const r = await ubahData('dariTNA', { kompetensi_id, departemen });
+    const r = await ubahData('dariTNA', { kompetensi_id, departemen, site_id: siteDipilih() });
     halaman = 'plan'; if (!r.antre) toast(`Program dibuat dengan ${r.peserta} peserta`);
   });
 }
@@ -1209,13 +1309,148 @@ function unggah(r) {
     if (!hasil?.antre) toast('Berkas diunggah, menunggu verifikasi');
   });
 }
+/* ---------- Site & desain kartu ---------- */
+function situs() {
+  if (!S.Site) { $('main').innerHTML = '<div class="kepala"><h1>Site &amp; Desain Kartu</h1></div><div class="ingat">Server masih versi lama. Ganti Code.gs lalu Deploy versi baru, kemudian tekan Sinkron.</div>'; return; }
+  const pusat = !S.user.site_id;
+  tabel({ judul: 'Site & Desain Kartu', t: 'Site', rows: S.Site, tombol: pusat ? [['Desain kartu umum', () => editorDesain('umum')]] : [],
+    kolom: [['Kode', r => esc(r.kode)], ['Nama site', r => esc(r.nama)], ['Kepala Teknik Tambang', r => esc(r.ktt || '-')], ['Kode nomor permit', r => esc(r.kode_nomor || 'CGG')], ['Aktif', r => esc(r.aktif)]],
+    aksiBaris: r => [['Desain kartu', () => editorDesain(r.id)]] });
+  $('.kepala').insertAdjacentHTML('afterend', '<p class="redup"><b>Desain kartu umum</b> dipakai semua site. <b>Desain kartu</b> pada baris site dipakai khusus site itu. Sisi yang belum diunggah memakai desain umum atau template bawaan.</p>');
+}
+// gambar desain diperkecil agar ringan disimpan dan dicetak
+async function kecilkanGambar(file, lebarMaks, tipe) {
+  const img = new Image();
+  img.src = URL.createObjectURL(file);
+  await img.decode().catch(() => { throw new Error('Gambar tidak bisa dibaca. Pakai berkas JPG atau PNG.'); });
+  let lebar = Math.min(lebarMaks, img.width), hasil;
+  do {
+    const c = document.createElement('canvas'); c.width = lebar; c.height = Math.round(img.height * lebar / img.width);
+    const g = c.getContext('2d');
+    if (tipe === 'image/jpeg') { g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); }
+    g.drawImage(img, 0, 0, c.width, c.height);
+    hasil = c.toDataURL(tipe, 0.88);
+    lebar = Math.round(lebar * 0.8);
+  } while (hasil.length > 1400000);
+  URL.revokeObjectURL(img.src);
+  return hasil;
+}
+const CONTOH = { p: { nik: '24010001', nama: 'NAMA KARYAWAN', jabatan: 'Dump Truck Driver', departemen: 'Production' }, no_permit: '0001/HSE-MP/CGG/I/2027', no_kimper: '0001/HSE-KIM/CGG/I/2027', exp_permit: '2027-12-31', phone: '0812 0000 0000', simpol_jenis: 'B2 UMUM', simpol_no: '000000000000', simpol_exp: '2028-01-01', sio_no: '', sio_exp: '', zona: 'A/B/C', unit: 'LIGHT VEHICLE:FULL;DUMP TRUCK 20 T:RESTRICTED;EXCAVATOR 20 T:TEMPORARY' };
+
+async function editorDesain(induk) {
+  if (!navigator.onLine) return toast('Mengatur desain perlu sinyal', true);
+  const judul = induk === 'umum' ? 'Desain kartu umum' : 'Desain kartu: ' + namaSite(induk);
+  const isi = await api('desain', { induk }), dasar = await ambilAset().catch(() => null);
+  const umum = induk === 'umum' ? {} : await ambilDesain('umum');
+  const tata = bacaTata(isi);
+  let sisi = 'permit_depan', pilih = 'nama';
+  const site = daftarSite().find(y => y.id === induk);
+  const contoh = { ...CONTOH, p: { ...CONTOH.p, site_id: induk } };
+  const foto = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 160"><rect width="90" height="160" fill="#cfd8dc"/><circle cx="45" cy="55" r="22" fill="#78909c"/><path d="M8 160c0-90 74-90 74 0z" fill="#78909c"/></svg>');
+  const f = dialog(`<h3>${esc(judul)}</h3>
+    <p class="redup">Unggah gambar latar (JPG/PNG) per sisi, ukuran ideal 638 × 1016 piksel (rasio 54 × 86 mm). Gambar latar jangan berisi nama, foto, atau nomor contoh. Geser tulisan dan foto di pratinjau ke tempatnya.</p>
+    <div class="medan">${medan(['sisi', 'Sisi kartu', Object.entries(SISI)], sisi)}<label>Unggah gambar sisi ini<input type="file" accept="image/png,image/jpeg" data-latar></label></div>
+    <div class="editor"><div class="kanvas"></div><div class="atur"></div></div>
+    <div class="aksi"><button type="button" data-simpandesain>Simpan posisi</button><button type="button" class="luar" data-awal>Posisi awal</button><button type="button" class="bahaya" data-hapuslatar>Hapus gambar sisi ini</button></div>
+    <div class="medan"><label>Tanda tangan KTT ${induk === 'umum' ? '(umum)' : 'site ini'} (PNG latar transparan)<input type="file" accept="image/png,image/jpeg" data-ttd></label></div>
+    <p class="redup" data-infottd></p>`);
+  const kanvas = $('.kanvas', f), atur = $('.atur', f);
+  const tataSisi = () => tata[sisi] ||= salinTata(sisi);
+  const simpanBagian = async (nama, nilai) => {
+    await api('desainSimpan', { induk, nama, isi: nilai });
+    nilai ? isi[nama] = nilai : delete isi[nama];
+    desainCache.delete(induk);
+  };
+  const gambar = (hanyaKanvas) => {
+    const ttd = isi.ttd || umum.ttd || dasar?.ttd || '';
+    $('[data-infottd]', f).textContent = `Nama KTT: ${site?.ktt || (dasar ? JSON.parse(dasar.info || '{}').ktt : '') || 'belum diisi'}${induk === 'umum' ? '' : ' (diubah lewat Revisi pada data site)'} · Tanda tangan: ${isi.ttd ? 'sudah diunggah' : ttd ? 'memakai yang umum / bawaan' : 'belum ada'}`;
+    $('[data-hapuslatar]', f).hidden = !isi[sisi];
+    $('[data-simpandesain]', f).hidden = $('[data-awal]', f).hidden = !isi[sisi];
+    if (!isi[sisi]) {
+      atur.innerHTML = '';
+      kanvas.innerHTML = `<div class="kosong-desain">Belum ada gambar untuk sisi ini.<br>Sisi ini memakai ${umum[sisi] ? 'desain umum' : dasar ? 'template bawaan' : 'desain yang belum ada'}.</div>`;
+      return;
+    }
+    const jenis = sisi.split('_')[0];
+    kanvas.innerHTML = `<div class="kartu-set" style="--w:300px;--h:478px">${sisiUnggahan(sisi, isi[sisi], tataSisi(), contoh, jenis, foto, hariLokal(), site?.ktt || 'NAMA KTT', ttd)}</div>`;
+    const t = salinTata(sisi, tataSisi());
+    if (!t[pilih]) pilih = Object.keys(t)[0];
+    const e = t[pilih];
+    const geser = (k, l, min, maks, langkah = 0.5) => `<label>${l}<input type="range" data-k="${k}" min="${min}" max="${maks}" step="${langkah}" value="${e[k]}"></label>`;
+    if (hanyaKanvas === true) { $(`[data-el="${pilih}"]`, kanvas)?.classList.add('dipilih'); return; }
+    atur.innerHTML = `<label>Bagian yang diatur<select data-pilih-el>${Object.keys(t).map(k => `<option value="${k}" ${k === pilih ? 'selected' : ''}>${NAMA_EL[k]}</option>`).join('')}</select></label>
+      <label class="cek"><input type="checkbox" data-k="tampil" ${e.tampil ? 'checked' : ''}> Tampilkan</label>
+      ${geser('x', 'Posisi kiri - kanan', 0, 95)}${geser('y', 'Posisi atas - bawah', 0, 95)}${geser('w', 'Lebar', 10, 100)}
+      ${pilih === 'foto' ? geser('h', 'Tinggi', 8, 80) + `<label>Bentuk foto<select data-k="bentuk">${[['kotak', 'Kotak'], ['bulat', 'Bulat'], ['segienam', 'Segi enam']].map(([v, n]) => `<option value="${v}" ${e.bentuk === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>` : geser('s', 'Ukuran huruf', 2, 12, 0.2) + (['sim', 'unit'].includes(pilih) ? '' : `<label>Warna huruf<input type="color" data-k="warna" value="${e.warna}"></label>`)}`;
+    $(`[data-el="${pilih}"]`, kanvas)?.classList.add('dipilih');
+  };
+  const ubahEl = (k, v) => { (tataSisi()[pilih] ||= salinTata(sisi)[pilih])[k] = v; };
+  atur.oninput = ev => {
+    const el = ev.target, k = el.dataset.k; if (!k) return;
+    ubahEl(k, el.type === 'checkbox' ? el.checked : el.type === 'range' ? +el.value : el.value);
+    gambar(true);
+  };
+  atur.onchange = ev => { if (ev.target.matches('[data-pilih-el]')) { pilih = ev.target.value; gambar(); } };
+  // geser langsung di pratinjau (mouse maupun sentuh)
+  kanvas.onpointerdown = ev => {
+    const el = ev.target.closest('[data-el]'); if (!el) return;
+    ev.preventDefault();
+    pilih = el.dataset.el;
+    const kotak = $('.krt', kanvas).getBoundingClientRect(), awal = { ...salinTata(sisi, tataSisi())[pilih] }, mulaiX = ev.clientX, mulaiY = ev.clientY;
+    const batas = v => Math.round(Math.max(0, Math.min(95, v)) * 2) / 2;
+    const jalan = e => {
+      const x = batas(awal.x + (e.clientX - mulaiX) / kotak.width * 100), y = batas(awal.y + (e.clientY - mulaiY) / kotak.height * 100);
+      ubahEl('x', x); ubahEl('y', y);
+      const t = $(`[data-el="${pilih}"]`, kanvas); t.style.left = x + '%'; t.style.top = y + '%';
+    };
+    const selesai = () => { removeEventListener('pointermove', jalan); removeEventListener('pointerup', selesai); removeEventListener('pointercancel', selesai); gambar(); };
+    addEventListener('pointermove', jalan); addEventListener('pointerup', selesai); addEventListener('pointercancel', selesai);
+  };
+  $('[name=sisi]', f).onchange = e => { sisi = e.target.value; gambar(); };
+  const sibuk = fn => coba(async e => {
+    const el = e.target; el.disabled = true;
+    try { await fn(el); await muat(); gambar(); } finally { el.disabled = false; if (el.type === 'file') el.value = ''; }
+  });
+  $('[data-latar]', f).onchange = sibuk(async el => {
+    if (!el.files[0]) return;
+    toast('Mengunggah gambar…');
+    await simpanBagian(sisi, await kecilkanGambar(el.files[0], 900, 'image/jpeg'));
+    await simpanBagian('tata', JSON.stringify({ ...tata, [sisi]: tataSisi() }));
+    toast('Gambar tersimpan. Atur posisi lalu tekan "Simpan posisi".');
+  });
+  $('[data-ttd]', f).onchange = sibuk(async el => {
+    if (!el.files[0]) return;
+    await simpanBagian('ttd', await kecilkanGambar(el.files[0], 500, 'image/png'));
+    toast('Tanda tangan tersimpan');
+  });
+  $('[data-simpandesain]', f).onclick = sibuk(async () => { await simpanBagian('tata', JSON.stringify(tata)); toast('Posisi tersimpan'); });
+  $('[data-awal]', f).onclick = () => { tata[sisi] = salinTata(sisi); gambar(); };
+  $('[data-hapuslatar]', f).onclick = sibuk(async () => { if (confirm('Hapus gambar sisi ini?')) await simpanBagian(sisi, ''); });
+  gambar();
+}
 function pekerja() {
-  tabel({ judul: 'Data Pekerja', t: 'Pekerja', rows: S.Pekerja, filter: ['Departemen', r => r.departemen], tombol: bolehTulis('Pekerja') ? [['Impor dari Excel', impor]] : [],
-    kolom: [['NIK', r => esc(r.nik)], ['Nama', r => esc(r.nama)], ['Departemen', r => esc(r.departemen)], ['Jabatan', r => esc(r.jabatan)], ['Lokasi', r => esc(r.lokasi)], ['Email', r => esc(r.email)]] });
+  const tombol = bolehTulis('Pekerja') ? [['Impor dari Excel', impor]] : [];
+  if (bolehTulis('Pekerja') && !S.user.site_id && daftarSite().length) tombol.push(['Pindahkan ke site', pindahSite]);
+  tabel({ judul: 'Data Pekerja', t: 'Pekerja', rows: S.Pekerja, filter: ['Departemen', r => r.departemen], tombol,
+    kolom: [['NIK', r => esc(r.nik)], ['Nama', r => esc(r.nama)], ['Departemen', r => esc(r.departemen)], ['Jabatan', r => esc(r.jabatan)], ['Site', r => esc(namaSite(r.site_id) || '-')], ['Lokasi', r => esc(r.lokasi)], ['Email', r => esc(r.email)]] });
+}
+function pindahSite() {
+  if (!navigator.onLine) return toast('Perlu sinyal', true);
+  const calon = d => S.Pekerja.filter(p => (!d.departemen || p.departemen === d.departemen) && (d.asal === 'semua' || !p.site_id) && p.site_id !== d.site_id);
+  const f = dialog(`<h3>Pindahkan pekerja ke site</h3>${S.siteAktif ? '<div class="ingat">Untuk pekerja yang belum punya site, pilih dulu "Semua site" di bagian atas.</div>' : ''}
+    <div class="medan">${medan(['site_id', 'Pindahkan ke', daftarSite().map(x => [x.id, x.nama])])}${medan(['departemen', 'Departemen', [['', 'Semua departemen'], ...unik(S.Pekerja.map(p => p.departemen)).map(x => [x, x])]])}${medan(['asal', 'Siapa', [['kosong', 'Hanya yang belum punya site'], ['semua', 'Semua, termasuk dari site lain']]])}</div><p id="jumlahpindah"></p>`, async d => {
+    const ids = calon(d).map(p => p.id);
+    if (!ids.length) throw new Error('Tidak ada pekerja yang cocok');
+    if (!confirm(`Pindahkan ${ids.length} pekerja ke ${namaSite(d.site_id)}?`)) throw new Error('Dibatalkan');
+    const r = await api('aturSite', { ids, site_id: d.site_id });
+    await muat(); toast(`${r.pindah} pekerja dipindahkan`);
+  });
+  const hitung = () => { $('#jumlahpindah').textContent = `${calon(Object.fromEntries(new FormData(f))).length} pekerja akan dipindahkan`; };
+  f.onchange = hitung; hitung();
 }
 function impor() {
-  dialog(`<h3>Impor pekerja</h3><p class="redup">Salin dari Excel tanpa baris judul, urutan kolom: NIK, Nama, Departemen, Jabatan, Lokasi, Email. Maksimal 500 baris.</p><textarea name="t" rows="8" required></textarea>`, async d => {
-    const r = await ubahData('impor', { baris: d.t.split('\n').filter(x => x.trim()).map(x => x.split('\t')) });
+  dialog(`<h3>Impor pekerja</h3><p class="redup">Salin dari Excel tanpa baris judul, urutan kolom: NIK, Nama, Departemen, Jabatan, Lokasi, Email. Maksimal 500 baris.</p><textarea name="t" rows="8" required></textarea><div class="medan">${medanSite('- belum diatur -').map(m => medan(m, siteDipilih())).join('')}</div>`, async d => {
+    const r = await ubahData('impor', { site_id: d.site_id, baris: d.t.split('\n').filter(x => x.trim()).map(x => x.split('\t')) });
     if (!r.antre) toast(`${r.masuk} masuk, ${r.lewat} dilewati (kosong atau NIK ganda)`);
   });
 }
@@ -1223,7 +1458,7 @@ function kompetensi() {
   tabel({ judul: 'Kompetensi', t: 'Kompetensi', rows: S.Kompetensi, kolom: [['Nama', r => esc(r.nama)], ['Kategori', r => esc(r.kategori)], ['Perlu sertifikat', r => esc(r.perlu_sertifikat)]] });
 }
 function users() {
-  tabel({ judul: 'Pengguna', t: 'Users', rows: S.Users || [], kolom: [['Username', r => esc(r.username)], ['Nama', r => esc(r.nama)], ['Peran', r => esc(r.role)], ['Departemen', r => esc(r.departemen)], ['Aktif', r => esc(r.aktif)]] });
+  tabel({ judul: 'Pengguna', t: 'Users', rows: S.Users || [], kolom: [['Username', r => esc(r.username)], ['Nama', r => esc(r.nama)], ['Peran', r => esc(r.role)], ['Departemen', r => esc(r.departemen)], ['Site', r => esc(r.role === 'ADMIN' ? 'Semua' : namaSite(r.site_id) || 'Semua')], ['Aktif', r => esc(r.aktif)]] });
 }
 
 /* ---------- Verifikasi QR (tanpa login) ---------- */
