@@ -228,7 +228,7 @@ html:fullscreen{overflow:auto}
 :root{--hijau:#1b6c82;--tua:#0b3b4b;--latar:#eef2f4;--hijau-muda:#e6f1f4}
 body{background:var(--latar);font-family:"Plus Jakarta Sans","Segoe UI",system-ui,Roboto,sans-serif}
 nav{width:256px;background:#175a6f;display:flex;flex-direction:column;padding:14px 11px}
-nav .menu{flex:1;min-height:0}nav .menu a{border-radius:6px;margin-bottom:3px;gap:12px}nav a.aktif,nav .menu a:hover{background:#2b899c;box-shadow:none}nav a[hidden]{display:none}
+nav .menu{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#ffffff55 transparent}.logo,#carimenu,.kartu-akun{flex:none}nav .menu a{border-radius:6px;margin-bottom:3px;gap:12px}nav a.aktif,nav .menu a:hover{background:#2b899c;box-shadow:none}nav a[hidden]{display:none}
 .logo .merek{font-size:19px;font-weight:800;font-style:italic}.logo .versi{letter-spacing:.08em;font-weight:700}
 #carimenu{background:#ffffff1a;border:1px solid #ffffff38;color:#fff;border-radius:8px;margin-bottom:12px;flex:none}#carimenu::placeholder{color:#cfe2e7}
 .bulat{width:36px;height:36px;border-radius:50%;background:#fff;color:#155a70;display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
@@ -266,7 +266,7 @@ button.stat{display:flex;flex-direction:column;align-items:stretch;text-align:le
 .bawah svg{width:56px;height:30px;padding:5px 16px;border-radius:99px}.bawah a.aktif{color:var(--hijau)}.bawah a.aktif svg{background:#d8ecef}
 main>.cepat{display:none}
 @media(max-width:860px){
-  nav{display:none;inset:0 0 86px 0;width:auto}nav.buka{display:flex;flex-direction:column;flex-wrap:nowrap;overflow:auto}nav .menu{flex:none}nav .kartu-akun,#carimenu{flex:none}
+  nav{display:none;inset:0 0 86px 0;width:auto}nav.buka{display:flex;flex-direction:column;flex-wrap:nowrap;overflow:auto}nav .menu{flex:none;overflow:visible}nav .kartu-akun,#carimenu{flex:none}
   .bawah{left:50%}main{padding:12px 12px 110px}
   main>.cepat{display:grid}
   .atas{padding:8px 12px;gap:8px;min-height:0}.merek-hp{display:flex;align-items:center;gap:6px;font-weight:800;margin-right:auto}.merek-hp img{border-radius:8px}
@@ -281,7 +281,7 @@ main>.cepat{display:none}
 <div id="app"></div>
 <dialog id="modal"></dialog>
 <div id="toast" popover="manual"></div>
-<script>window.CONFIG = { API_URL: 'https://script.google.com/macros/s/AKfycbyQuhR6YwnZQZ7gYSbYwcDFSH5FA89-XdBZ6fBi47TWhJ0sVDz-x_kTD2zUeHQTMCIaag/exec', APP_VERSION: '0.14.0-dev' };</script>
+<script>window.CONFIG = { API_URL: 'https://script.google.com/macros/s/AKfycbyQuhR6YwnZQZ7gYSbYwcDFSH5FA89-XdBZ6fBi47TWhJ0sVDz-x_kTD2zUeHQTMCIaag/exec', APP_VERSION: '0.14.1-dev' };</script>
 <script src="config.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
