@@ -145,6 +145,9 @@ button,.tombol{border-radius:12px}input,select,textarea{border-radius:12px}
 .masuk .pasang-masuk{background:#fff;color:#0f6b5c;border:1px solid #0f6b5c;margin-top:10px}
 @media print{.mik{display:none}}
 
+.krt .el-f_unit5 .u5{display:flex;align-items:center;font-weight:700;text-align:center}.u5 span{height:100%;display:flex;align-items:center;justify-content:center}.u5 span:first-child{width:60%}.u5 span:last-child{width:40%}
+.krt .el-f_unit5 .u5 span:last-child{height:86%}
+.krt .el-f_unit5.lebih{background:#fff;border:1px solid #000}.krt .el-f_unit5.lebih .u5{border-bottom:1px solid #000;box-sizing:border-box;font-size:.75em}
 #situs{display:flex;justify-content:flex-end;padding:8px 20px 0;margin:0;font-size:13px}#situs:empty{display:none}#situs label{display:flex;align-items:center;gap:8px;margin:0}#situs select{width:auto;max-width:240px;margin:0}
 .krt.kustom .latar-k{position:absolute;inset:0;width:100%;height:100%}
 .krt .el{position:absolute;box-sizing:border-box;text-align:center;line-height:1.2}
@@ -226,7 +229,7 @@ html:fullscreen{overflow:auto}
 <div id="app"></div>
 <dialog id="modal"></dialog>
 <div id="toast" popover="manual"></div>
-<script>window.CONFIG = { API_URL: 'https://script.google.com/macros/s/AKfycbyQuhR6YwnZQZ7gYSbYwcDFSH5FA89-XdBZ6fBi47TWhJ0sVDz-x_kTD2zUeHQTMCIaag/exec', APP_VERSION: '0.11.0-dev' };</script>
+<script>window.CONFIG = { API_URL: 'https://script.google.com/macros/s/AKfycbyQuhR6YwnZQZ7gYSbYwcDFSH5FA89-XdBZ6fBi47TWhJ0sVDz-x_kTD2zUeHQTMCIaag/exec', APP_VERSION: '0.13.0-dev' };</script>
 <script src="config.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
@@ -479,11 +482,11 @@ function dialog(html, saatKirim) {
 
 /* ---------- Formulir (dengan draf otomatis) ---------- */
 const opsiPekerja = () => S.Pekerja.map(p => [p.id, `${p.nama} (${p.nik})`]);
-const opsiKomp = () => S.Kompetensi.map(k => [k.id, k.nama]);
+const opsiKomp = () => S.Kompetensi.map(k => [k.id, k.site_id && !siteDipilih() ? `${k.nama} (${namaSite(k.site_id)})` : k.nama]);
 const FORM = {
   Pekerja: () => [['nik', 'NIK'], ['nama', 'Nama'], ['departemen', 'Departemen', 'saran'], ['jabatan', 'Jabatan', 'saran'], ['lokasi', 'Lokasi kerja'], ['email', 'Email', 'email'], ...medanSite('- belum diatur -')],
-  Kompetensi: () => [['nama', 'Nama kompetensi'], ['kategori', 'Kategori', ['Teknis', 'Keselamatan', 'Operasional', 'Manajerial', 'Sertifikasi Wajib']], ['perlu_sertifikat', 'Perlu sertifikat?', ['Tidak', 'Ya']]],
-  Matriks: () => [['departemen', 'Departemen', 'saran'], ['jabatan', 'Jabatan', 'saran'], ['kompetensi_id', 'Kompetensi', opsiKomp()], ['level_min', 'Level minimum (1-4)', ['3', '1', '2', '4']], ['wajib', 'Wajib?', ['Ya', 'Tidak']]],
+  Kompetensi: () => [['nama', 'Nama kompetensi'], ['kategori', 'Kategori', ['Teknis', 'Keselamatan', 'Operasional', 'Manajerial', 'Sertifikasi Wajib']], ['perlu_sertifikat', 'Perlu sertifikat?', ['Tidak', 'Ya']], ...medanSite('Semua site')],
+  Matriks: () => [['departemen', 'Departemen', 'saran'], ['jabatan', 'Jabatan', 'saran'], ['kompetensi_id', 'Kompetensi', opsiKomp()], ['level_min', 'Level minimum (1-4)', ['3', '1', '2', '4']], ['wajib', 'Wajib?', ['Ya', 'Tidak']], ...medanSite('Semua site')],
   Penilaian: () => [['pekerja_id', 'Pekerja', opsiPekerja()], ['kompetensi_id', 'Kompetensi', opsiKomp()], ['level', 'Level aktual', [['0', '0 - Belum mampu'], ['1', '1 - Dasar'], ['2', '2 - Perlu pendampingan'], ['3', '3 - Mandiri'], ['4', '4 - Ahli']]], ['tanggal', 'Tanggal penilaian', 'date'], ['bukti', 'Bukti (pelatihan, ujian, pengalaman)', 'area'], ['rekomendasi', 'Rekomendasi', ['', 'Pelatihan baru', 'Pelatihan penyegaran', 'Uji kompetensi', 'Perpanjangan sertifikasi', 'Pendampingan kerja']]],
   Kegiatan: () => [['jenis', 'Jenis kegiatan', JENIS.map(j => [j, namaJenis(j)])], ['topik', 'Topik / materi'], ['tanggal', 'Tanggal', 'date'], S.user.role === 'DEPT_HEAD' ? ['departemen', 'Departemen', [S.user.departemen]] : ['departemen', 'Departemen peserta (kosong = semua)', 'saran'], ['lokasi', 'Lokasi'], ['pemateri', 'Pemateri'], ...medanSite('Semua site'), ['catatan', 'Catatan', 'area']],
   Program: () => [['kode', 'Kode'], ['nama', 'Nama pelatihan'], ['kompetensi_id', 'Kompetensi', [['', '-'], ...opsiKomp()]], ['departemen', 'Departemen (kosong = semua)', 'saran'], ['tanggal', 'Tanggal', 'date'], ['lokasi', 'Lokasi'], ...medanSite('Semua site'), ['instruktur', 'Instruktur / lembaga'], ['metode', 'Metode', ['Kelas', 'Praktik lapangan', 'On the job', 'Online']], ['prioritas', 'Prioritas', ['Tinggi', 'Sedang', 'Rendah']], ['anggaran', 'Anggaran (Rp)', 'number'], ['biaya_aktual', 'Biaya aktual (Rp)', 'number'], ['tujuan', 'Tujuan dan materi', 'area']],
@@ -496,6 +499,9 @@ const FORM = {
 /* ---------- Multi-site ---------- */
 const daftarSite = () => S.Site || [];
 const namaSite = id => (daftarSite().find(x => x.id === id) || {}).nama || '';
+const siteBaris = (t, r) => r.pekerja_id ? namaSite(cari('Pekerja', r.pekerja_id).site_id) || '-' : namaSite(r.site_id) || (t === 'Pekerja' ? '-' : 'Semua site');
+const bandingSite = () => daftarSite().length > 0 && !siteDipilih();
+const kelompokSite = () => [...daftarSite(), ...(S.Pekerja.some(p => !p.site_id) ? [{ id: '', nama: 'Belum diatur' }] : [])];
 const siteDipilih = () => S.user.site_id || S.siteAktif || '';
 const opsiSite = kosong => [['', kosong], ...daftarSite().map(x => [x.id, x.nama])];
 // pengguna yang terikat satu site tidak perlu memilih: server mengisinya
@@ -633,6 +639,8 @@ function tampil() {
 /* ---------- Tabel umum: cari, filter, tambah, revisi, hapus, CSV ---------- */
 function tabel({ judul, t, rows, kolom, tambah, tombol = [], filter, kelas, aksiBaris = () => [], revisi = true }) {
   const tulis = t && bolehTulis(t);
+  // semua daftar menampilkan site: milik datanya, atau milik pekerjanya
+  if (daftarSite().length && t !== 'Site') kolom = [...kolom, ['Site', r => esc(siteBaris(t, r))]];
   $('main').innerHTML = `<div class="kepala"><h1>${esc(judul)}</h1><div class="aksi">
     ${filter ? `<select class="cari" id="saring"><option value="">${filter[0]}: semua</option>${unik(rows.map(filter[1])).map(v => `<option>${esc(v)}</option>`).join('')}</select>` : ''}
     <input class="cari" id="q" type="search" placeholder="Cari…">
@@ -699,6 +707,7 @@ function dashboard() {
     ${n('Segera Berakhir') || n('Kedaluwarsa') ? `<div class="ingat">⚠ ${n('Segera Berakhir')} sertifikat segera berakhir · ${n('Kedaluwarsa')} sudah kedaluwarsa</div>` : ''}
     <h3 class="judul">Indikator</h3><div class="kisi lebar">
     <div class="kartu"><h3>Pemenuhan per departemen</h3>${unik(tna.map(t => t.departemen)).map(d => { const x = tna.filter(t => t.departemen === d), ok = x.filter(t => t.kondisi === 'Memenuhi').length; return batang(d, ok, x.length, persen(ok, x.length) + '%'); }).join('') || '<p class="redup">Belum ada matriks yang disetujui</p>'}</div>
+    ${bandingSite() ? `<div class="kartu"><h3>Pemenuhan per site</h3>${kelompokSite().map(st => { const ids = new Set(S.Pekerja.filter(p => (p.site_id || '') === st.id).map(p => p.id)), x = tna.filter(t => ids.has(t.pekerja_id)), ok = x.filter(t => t.kondisi === 'Memenuhi').length; return batang(st.nama, ok, x.length, x.length ? persen(ok, x.length) + '%' : '-'); }).join('')}</div>` : ''}
     <div class="kartu"><h3>Status program pelatihan</h3>${['Draf', 'Diajukan', 'Direview', 'Disetujui', 'Berjalan', 'Selesai'].map(s => batang(s, S.Program.filter(p => p.status === s).length, S.Program.length)).join('')}</div>
     <div class="kartu"><h3>Status sertifikat</h3>${['Berlaku', 'Segera Berakhir', 'Kedaluwarsa', 'Menunggu Verifikasi', 'Dalam Proses Perpanjangan', 'Tidak Valid'].map(s => batang(s, n(s), sert.length)).join('')}</div></div>`;
   $$('[data-ke]').forEach(b => b.onclick = () => buka(b.dataset.ke));
@@ -799,7 +808,7 @@ function awareness() {
     detailKegiatan(r.id); $('[data-qrabsen]')?.scrollIntoView({ block: 'center' });
   };
   tabel({ judul: 'Program Awareness', t: 'Kegiatan', rows: S.Kegiatan.slice().sort((a, b) => b.tanggal.localeCompare(a.tanggal)), tambah: false, revisi: false, filter: ['Jenis', r => r.jenis],
-    tombol: bolehTulis('Kegiatan') ? [['+ Kegiatan baru', () => formKegiatan()]] : [],
+    tombol: bolehTulis('Kegiatan') ? [['+ Kegiatan baru', () => formKegiatan()], ...tombolPindah('Kegiatan')] : [],
     kolom: [['Tanggal', r => esc(r.tanggal)], ['Jenis', r => esc(r.jenis)], ['Topik', r => esc(r.topik) + (r.pemateri ? `<div class="redup">${esc(r.pemateri)}</div>` : '')], ['Departemen', r => esc(r.departemen || 'Semua')], ['Absensi', r => r.absen_buka !== 'Ya' ? 'Ditutup' : hariLokal() < r.tanggal ? 'Belum mulai' : (Date.parse(hariLokal()) - Date.parse(r.tanggal)) / 864e5 > 1 ? 'Waktu lewat' : '<span class="label">Terbuka</span>'], ['Hadir', r => hadirDi(r.id).length]],
     aksiBaris: r => [...(bolehKelola(r) ? [['QR Absensi', () => bukaQr(r)]] : []), ['Daftar hadir', () => detailKegiatan(r.id)],
       ...(bolehKelola(r) ? [['Ulangi hari ini', () => formKegiatan({ jenis: r.jenis, topik: r.topik, departemen: r.departemen, lokasi: r.lokasi, pemateri: r.pemateri })], ['Revisi', () => form('Kegiatan', r)], ['Hapus', () => hapus('Kegiatan', r.id)]] : [])] });
@@ -811,7 +820,7 @@ function formKegiatan(awal = {}) {
 }
 function detailKegiatan(id) {
   const k = cari('Kegiatan', id), hadir = hadirDi(id).sort((a, b) => namaPekerja(a.pekerja_id).localeCompare(namaPekerja(b.pekerja_id)));
-  const info = [['Jenis', namaJenis(k.jenis)], ['Tanggal', k.tanggal], ['Departemen', k.departemen || 'Semua'], ['Lokasi', k.lokasi], ['Pemateri', k.pemateri], ['Catatan', k.catatan]];
+  const info = [['Jenis', namaJenis(k.jenis)], ['Site', daftarSite().length ? namaSite(k.site_id) || 'Semua site' : ''], ['Tanggal', k.tanggal], ['Departemen', k.departemen || 'Semua'], ['Lokasi', k.lokasi], ['Pemateri', k.pemateri], ['Catatan', k.catatan]];
   const baris = paraf => hadir.map((h, i) => { const o = cari('Pekerja', h.pekerja_id), g = paraf[h.id]; return `<tr><td>${i + 1}</td><td>${esc(o.nik)}</td><td>${esc(o.nama)}</td><td>${esc(o.departemen)}</td><td>${esc(h.waktu_absen)}</td><td data-paraf="${esc(h.id)}">${g?.startsWith('data:image/png;base64,') ? `<img src="${esc(g)}" alt="paraf" height="30">` : ''}</td></tr>`; }).join('') || '<tr><td colspan="6">Belum ada yang hadir</td></tr>';
   const kepala = '<tr><th>No</th><th>NIK</th><th>Nama</th><th>Departemen</th><th>Waktu absen</th><th>Paraf</th></tr>';
   const f = dialog(`<h3>${esc(k.topik)}</h3><table>${info.filter(x => x[1]).map(x => `<tr><th>${x[0]}</th><td class="panjang">${esc(x[1])}</td></tr>`).join('')}</table>
@@ -831,9 +840,9 @@ function hitungCapaian({ jenis = '', dari = '', sampai = '', departemen = '' } =
   const sudah = new Set((S.Hadir || []).map(h => h.kegiatan_id + '|' + h.pekerja_id));
   const nilai = (hadir, wajib) => ({ hadir, wajib, persen: persen(hadir, wajib) });
   const orang = S.Pekerja.filter(p => !departemen || p.departemen === departemen).map(p => {
-    const wajib = kegiatan.filter(k => !k.departemen || kunciDept(k.departemen) === kunciDept(p.departemen));
+    const wajib = kegiatan.filter(k => (!k.site_id || k.site_id === p.site_id) && (!k.departemen || kunciDept(k.departemen) === kunciDept(p.departemen)));
     const ikut = wajib.filter(k => sudah.has(k.id + '|' + p.id));
-    return { ...nilai(ikut.length, wajib.length), nik: p.nik, nama: p.nama, departemen: p.departemen, jabatan: p.jabatan, perJenis: JENIS.map(j => [ikut.filter(k => k.jenis === j).length, wajib.filter(k => k.jenis === j).length]) };
+    return { ...nilai(ikut.length, wajib.length), nik: p.nik, nama: p.nama, departemen: p.departemen, jabatan: p.jabatan, site_id: p.site_id || '', perJenis: JENIS.map(j => [ikut.filter(k => k.jenis === j).length, wajib.filter(k => k.jenis === j).length]) };
   });
   const jumlah = x => nilai(x.reduce((a, r) => a + r.hadir, 0), x.reduce((a, r) => a + r.wajib, 0));
   const dept = unik(orang.map(o => o.departemen)).map(d => { const x = orang.filter(o => o.departemen === d); return { departemen: d, orang: x, pekerja: x.length, ...jumlah(x), perJenis: JENIS.map((_, i) => [x.reduce((a, r) => a + r.perJenis[i][0], 0), x.reduce((a, r) => a + r.perJenis[i][1], 0)]) }; });
@@ -855,8 +864,9 @@ function capaian() {
     orang: { judul: 'Partisipasi per orang', kepala: ['NIK', 'Nama', 'Departemen', 'Jabatan', ...JENIS, 'Total hadir', 'Capaian %', 'Status'], rows: urut(h.orang), isi: r => [r.nik, r.nama, r.departemen, r.jabatan, ...r.perJenis.map(sel), sel([r.hadir, r.wajib]), r.persen + '%'] },
     departemen: { judul: 'Partisipasi per departemen', kepala: ['Departemen', 'Pekerja', 'Capai target', ...JENIS, 'Total hadir', 'Capaian %', 'Status'], rows: urut(h.dept), isi: r => [r.departemen, r.pekerja, r.orang.filter(o => status(o) === 'Tercapai').length, ...r.perJenis.map(sel), sel([r.hadir, r.wajib]), r.persen + '%'] }
   };
+  if (daftarSite().length) { PER.orang.kepala.splice(2, 0, 'Site'); const isi = PER.orang.isi; PER.orang.isi = r => { const x = isi(r); x.splice(2, 0, namaSite(r.site_id) || '-'); return x; }; }
   const tabelHtml = (t, batasBaris) => `<div class="tabel"><table><thead><tr>${t.kepala.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${t.rows.slice(0, batasBaris).map(r => `<tr>${t.isi(r).map(x => `<td>${esc(x)}</td>`).join('')}<td>${tanda(r)}</td></tr>`).join('') || `<tr><td colspan="${t.kepala.length}">Belum ada data</td></tr>`}</tbody></table></div>`;
-  const periode = `${f.dari || 'awal'} s/d ${f.sampai || 'hari ini'} · ${f.jenis ? namaJenis(f.jenis) : 'Semua kegiatan'} · ${f.departemen || 'Semua departemen'} · target ${target}%`;
+  const periode = `${daftarSite().length ? (namaSite(siteDipilih()) || 'Semua site') + ' · ' : ''}${f.dari || 'awal'} s/d ${f.sampai || 'hari ini'} · ${f.jenis ? namaJenis(f.jenis) : 'Semua kegiatan'} · ${f.departemen || 'Semua departemen'} · target ${target}%`;
   const dinilai = h.orang.filter(o => o.wajib), capai = dinilai.filter(o => o.persen >= target).length;
   const bulan = unik(h.kegiatan.map(k => k.tanggal.slice(0, 7)));
   const ringkasan = `<div class="utama"><div>Capaian partisipasi</div><div class="besar">${h.total.persen}%</div><div>${h.total.hadir} kehadiran dari ${h.total.wajib} yang seharusnya</div>
@@ -864,6 +874,7 @@ function capaian() {
     <div class="kisi lebar">
     <div class="kartu"><h3>Per jenis kegiatan</h3>${JENIS.map((j, i) => batang(j, h.perJenis[i].hadir, h.perJenis[i].wajib, h.perJenis[i].persen + '%')).join('')}</div>
     <div class="kartu"><h3>Per departemen</h3>${h.dept.slice().sort((a, b) => b.persen - a.persen).map(d => batang(d.departemen, d.hadir, d.wajib, d.persen + '%')).join('') || '<p class="redup">Belum ada data</p>'}</div>
+    ${bandingSite() ? `<div class="kartu"><h3>Per site</h3>${kelompokSite().map(st => { const x = h.orang.filter(o => o.site_id === st.id), hadir = x.reduce((a, o) => a + o.hadir, 0), wajib = x.reduce((a, o) => a + o.wajib, 0); return batang(st.nama, hadir, wajib, wajib ? persen(hadir, wajib) + '%' : '-'); }).join('')}</div>` : ''}
     <div class="kartu"><h3>Tren per bulan</h3>${bulan.map(b => { const t = hitungCapaian({ ...f, dari: [b + '-01', f.dari].sort()[1], sampai: [b + '-31', f.sampai || '9999'].sort()[0] }).total; return batang(b, t.hadir, t.wajib, t.persen + '%'); }).join('') || '<p class="redup">Belum ada kegiatan</p>'}</div></div>`;
   const TAB = { ringkasan: 'Ringkasan', orang: 'Per orang', departemen: 'Per departemen' };
   $('main').innerHTML = `<div class="kepala"><h1>Dashboard Awareness</h1><div class="aksi"><button class="luar" id="presentasi">Mode presentasi</button><button class="luar" id="pdf">Cetak / PDF</button><button class="luar" id="excel">Unduh Excel (CSV)</button></div></div>
@@ -970,10 +981,12 @@ async function lihatKartu(id, gulir) {
   $('[data-print]', panel).onclick = coba(() => cetak(html()));
 }
 /** Saran nomor permit berikutnya: urutan terbesar + 1, bulan romawi, tahun berjalan. */
+/** Kode "CGG" -> 0001/HSE-MP/CGG/XII/2026. Kode berisi "/" (mis. SLS-RU/HSE/MP) -> 0001/SLS-RU/HSE/MP/XII/2026 dengan urutan sendiri. */
 function nomorBaru(site) {
-  const besar = Math.max(Number(S.noPermitAkhir) || 0, ...S.Permit.map(x => parseInt(x.no_permit, 10) || 0));
-  const kini = new Date(), kode = (daftarSite().find(x => x.id === site) || {}).kode_nomor || 'CGG';
-  return `${String(besar + 1).padStart(4, '0')}/HSE-MP/${kode}/${['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'][kini.getMonth()]}/${kini.getFullYear()}`;
+  const kode = (daftarSite().find(x => x.id === site) || {}).kode_nomor || 'CGG', sendiri = kode.includes('/');
+  const nomor = S.Permit.filter(x => !sendiri || String(x.no_permit).includes(`/${kode}/`)).map(x => parseInt(x.no_permit, 10) || 0);
+  const besar = Math.max(0, sendiri ? 0 : Number(S.noPermitAkhir) || 0, ...nomor), kini = new Date();
+  return `${String(besar + 1).padStart(4, '0')}/${sendiri ? kode : 'HSE-MP/' + kode}/${['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'][kini.getMonth()]}/${kini.getFullYear()}`;
 }
 async function cekUnit(list) {
   const x = list.filter(r => bacaUnit(r.unit).length && r.unit_cek !== 'Ya');
@@ -1066,9 +1079,14 @@ const tabelUnit = x => `<table><tr><th colspan="2">KIMPER</th></tr><tr><td class
 
 /* Posisi elemen pada desain unggahan, dalam persen lebar (x, w) dan tinggi (y, h) kartu; s = ukuran huruf. */
 const SISI = { permit_depan: 'Mine Permit - depan', permit_belakang: 'Mine Permit - belakang', simper_depan: 'Simper - depan', simper_belakang: 'Simper - belakang' };
-const NAMA_EL = { foto: 'Foto', nama: 'Nama', jabatan: 'Jabatan', data: 'Data (nomor & masa berlaku)', ttd: 'Tanda tangan KTT', zona: 'Zona akses', sim: 'Tabel SIM polisi / SIO', unit: 'Tabel unit' };
+const NAMA_EL = { foto: 'Foto', nama: 'Nama', jabatan: 'Jabatan', data: 'Data (nomor & masa berlaku)', ttd: 'Tanda tangan KTT', zona: 'Zona akses', sim: 'Tabel SIM polisi / SIO', unit: 'Tabel unit',
+  f_nik: 'NIK', f_dept: 'Departemen', f_nopermit: 'No Mine Permit', f_exp: 'Berlaku sampai', f_simpol: 'Jenis SIM polisi', f_hp: 'No HP', f_terbit: 'Tanggal terbit', f_nokimper: 'No Simper', f_simpolno: 'No SIM polisi', f_simpolexp: 'SIM polisi berlaku sampai', f_unit5: 'Daftar unit (isian 5 baris)' };
+const tglPanjang = v => v ? new Date(v + 'T00:00:00').toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }) : '';
 const DEPAN = { foto: { x: 28, y: 20, w: 44, h: 32, bentuk: 'kotak' }, nama: { x: 4, y: 54, w: 92, s: 6, warna: '#000000' }, jabatan: { x: 12, y: 60, w: 76, s: 4.200, warna: '#000000' }, data: { x: 12, y: 66, w: 84, s: 4, warna: '#000000' }, ttd: { x: 15, y: 81, w: 70, s: 3.600, warna: '#000000' } };
-const TATA = { permit_depan: DEPAN, permit_belakang: { zona: { x: 10, y: 45, w: 80, s: 6, warna: '#000000' } }, simper_depan: DEPAN, simper_belakang: { sim: { x: 8, y: 5, w: 70, s: 3.500, warna: '#000000' }, unit: { x: 8, y: 30, w: 84, s: 3.200, warna: '#000000' } } };
+const isian = (daftar, y) => Object.fromEntries(daftar.map((k, i) => [k, { tampil: false, x: 40, y: y + i * 4, w: 55, s: 4, warna: '#000000', rata: 'kiri', tebal: true }]));
+const DEPAN_PERMIT = { ...DEPAN, ...isian(['f_nik', 'f_dept', 'f_nopermit', 'f_exp', 'f_simpol', 'f_hp', 'f_terbit'], 25) };
+const DEPAN_SIMPER = { ...DEPAN, ...isian(['f_nokimper', 'f_exp', 'f_simpolno', 'f_simpolexp', 'f_terbit'], 15), f_unit5: { tampil: false, x: 11.500, y: 40, w: 88, h: 21, s: 3.800, warna: '#000000' } };
+const TATA = { permit_depan: DEPAN_PERMIT, permit_belakang: { zona: { x: 10, y: 45, w: 80, s: 6, warna: '#000000' } }, simper_depan: DEPAN_SIMPER, simper_belakang: { sim: { x: 8, y: 5, w: 70, s: 3.500, warna: '#000000' }, unit: { x: 8, y: 30, w: 84, s: 3.200, warna: '#000000' } } };
 const salinTata = (sisi, simpanan) => Object.fromEntries(Object.entries(TATA[sisi]).map(([k, v]) => [k, { tampil: true, ...v, ...simpanan?.[k] }]));
 const bacaTata = d => { try { return JSON.parse(d?.tata || '{}'); } catch { return {}; } };
 
@@ -1078,13 +1096,41 @@ function isiElemen(k, x, jenis, foto, terbit, ktt, ttd) {
   if (k === 'jabatan') return esc(x.p.jabatan);
   if (k === 'data') return isiData(x, jenis);
   if (k === 'zona') return `<b>ZONA ${esc(x.zona || 'A/B/C')}</b>`;
+  if (k === 'f_nik') return esc(x.p.nik);
+  if (k === 'f_dept') return esc(x.p.departemen);
+  if (k === 'f_nopermit') return esc(x.no_permit);
+  if (k === 'f_exp') return esc(tglPanjang(x.exp_permit));
+  if (k === 'f_simpol') return esc(x.simpol_jenis);
+  if (k === 'f_hp') return esc(x.phone);
+  if (k === 'f_terbit') return esc(tglPanjang(terbit));
+  if (k === 'f_nokimper') return esc(x.no_kimper);
+  if (k === 'f_simpolno') return esc(x.simpol_no);
+  if (k === 'f_simpolexp') return esc(tglPanjang(x.simpol_exp));
+  if (k === 'f_unit5') {
+    const unit = bacaUnit(x.unit), baris = Math.max(5, unit.length);
+    return unit.map(([u, s]) => `<div class="u5" style="height:${100 / baris}%"><span>${esc(u)}</span><span style="background:${STATUS_UNIT[s] || 'none'}">${esc(s)}</span></div>`).join('');
+  }
   if (k === 'sim') return tabelSim(x);
   if (k === 'unit') return tabelUnit(x);
   return `Kepala Teknik Tambang<br>${esc(ktt)}<br>${ttd ? `<img src="${ttd}" alt="tanda tangan">` : '<br><br>'}<br>${esc(tglKartu(terbit))}`;
 }
+// huruf isian satu baris diperkecil otomatis bila teksnya terlalu panjang untuk kotaknya
+function ukuranPas(k, e, isi) {
+  if (!e.rata) return +e.s;
+  const panjang = isi.replace(/<[^>]*>/g, '').length;
+  return Math.min(+e.s, e.w / Math.max(1, panjang * 0.5));
+}
 function sisiUnggahan(sisi, latar, tata, x, jenis, foto, terbit, ktt, ttd) {
-  return `<div class="krt kustom"><img class="latar-k" src="${latar}" alt="">${Object.entries(salinTata(sisi, tata)).map(([k, e]) => !e.tampil ? '' :
-    `<div class="el el-${k} ${k === 'foto' ? 'bentuk-' + esc(e.bentuk) : ''} ${k === 'unit' && bacaUnit(x.unit).length > 7 ? 'padat' : ''}" data-el="${k}" style="left:${+e.x}%;top:${+e.y}%;width:${+e.w}%;${k === 'foto' ? `height:${+e.h}%` : `font-size:calc(var(--w)*${+e.s / 100});color:${/^#[0-9a-f]{6}$/i.test(e.warna) ? e.warna : '#000'}`}">${isiElemen(k, x, jenis, foto, terbit, ktt, ttd)}</div>`).join('')}</div>`;
+  return `<div class="krt kustom"><img class="latar-k" src="${latar}" alt="">${Object.entries(salinTata(sisi, tata)).map(([k, e]) => {
+    if (!e.tampil) return '';
+    const isi = isiElemen(k, x, jenis, foto, terbit, ktt, ttd);
+    const gaya = [`left:${+e.x}%`, `top:${+e.y}%`, `width:${+e.w}%`];
+    if (k === 'foto' || k === 'f_unit5') gaya.push(`height:${+e.h}%`);
+    if (k !== 'foto') gaya.push(`font-size:calc(var(--w)*${ukuranPas(k, e, isi) / 100})`, `color:${/^#[0-9a-f]{6}$/i.test(e.warna) ? e.warna : '#000'}`);
+    if (e.rata) gaya.push(`text-align:${e.rata === 'tengah' ? 'center' : 'left'}`, 'white-space:nowrap', `font-weight:${e.tebal ? 700 : 400}`);
+    const kelas = `el el-${k}${k === 'foto' ? ' bentuk-' + esc(e.bentuk) : ''}${k === 'unit' && bacaUnit(x.unit).length > 7 ? ' padat' : ''}${k === 'f_unit5' && bacaUnit(x.unit).length > 5 ? ' lebih' : ''}`;
+    return `<div class="${kelas}" data-el="${k}" style="${gaya.join(';')}">${isi}</div>`;
+  }).join('')}</div>`;
 }
 function bawaanDepan(x, jenis, A, foto, terbit, ktt, ttd) {
   return `<div class="krt depan"><div class="kepala-k"><img class="latar" src="${A.header}" alt="">${jenis === 'simper' ? `<img class="judul-simper" src="${A.judul_simper}" alt="KIMPER">` : ''}<div class="hex">${foto ? `<img src="${foto}" alt="foto">` : ''}</div></div>
@@ -1149,7 +1195,7 @@ function imporPermit() {
   });
 }
 function matriks() {
-  tabel({ judul: 'Matriks Kompetensi', t: 'Matriks', rows: S.Matriks, filter: ['Departemen', r => r.departemen],
+  tabel({ judul: 'Matriks Kompetensi', tombol: tombolPindah('Matriks'), t: 'Matriks', rows: S.Matriks, filter: ['Departemen', r => r.departemen],
     kolom: [['Departemen', r => esc(r.departemen)], ['Jabatan', r => esc(r.jabatan)], ['Kompetensi', r => esc(namaKomp(r.kompetensi_id))], ['Level min', r => esc(r.level_min)], ['Wajib', r => esc(r.wajib)], ['Status', r => label(r.status) + (r.status === 'Draf' && r.catatan ? `<div class="redup">${esc(r.catatan)}</div>` : '')]],
     aksiBaris: r => tombolAlur('Matriks', r) });
 }
@@ -1167,24 +1213,24 @@ function riwayat(x) {
   $$('[data-id]', f).forEach(b => b.onclick = () => { $('#modal').close(); hapus('Penilaian', b.dataset.id); });
 }
 function dariTNA() {
-  const butuh = S.TNA.filter(t => t.kondisi !== 'Memenuhi');
-  const grup = unik(butuh.map(t => t.kompetensi_id + '|' + t.departemen)).map(g => { const [k, d] = g.split('|'); return [g, `${namaKomp(k)} · ${d} (${butuh.filter(t => t.kompetensi_id === k && t.departemen === d).length} orang)`]; });
+  const butuh = S.TNA.filter(t => t.kondisi !== 'Memenuhi').map(t => ({ ...t, site: cari('Pekerja', t.pekerja_id).site_id || '' }));
+  const grup = unik(butuh.map(t => [t.kompetensi_id, t.departemen, t.site].join('|'))).map(g => { const [k, d, st] = g.split('|'); return [g, `${namaKomp(k)} · ${d}${st ? ' · ' + namaSite(st) : ''} (${butuh.filter(t => t.kompetensi_id === k && t.departemen === d && t.site === st).length} orang)`]; });
   if (!grup.length) return toast('Tidak ada kesenjangan kompetensi');
   dialog(`<h3>Buat Training Plan dari TNA</h3><div class="medan">${medan(['g', 'Kebutuhan', grup])}</div><p class="redup">Peserta yang belum memenuhi otomatis dimasukkan.</p>`, async d => {
-    const [kompetensi_id, departemen] = d.g.split('|');
-    const r = await ubahData('dariTNA', { kompetensi_id, departemen, site_id: siteDipilih() });
+    const [kompetensi_id, departemen, site_id] = d.g.split('|');
+    const r = await ubahData('dariTNA', { kompetensi_id, departemen, site_id });
     halaman = 'plan'; if (!r.antre) toast(`Program dibuat dengan ${r.peserta} peserta`);
   });
 }
 function plan() {
-  tabel({ judul: 'Training Plan', t: 'Program', rows: S.Program, filter: ['Status', r => r.status],
+  tabel({ judul: 'Training Plan', tombol: tombolPindah('Program'), t: 'Program', rows: S.Program, filter: ['Status', r => r.status],
     kolom: [['Program', r => esc(r.nama) + `<div class="redup">${esc(r.kode)}</div>`], ['Departemen', r => esc(r.departemen || 'Semua')], ['Tanggal', r => esc(r.tanggal || '-')], ['Peserta', r => S.Peserta.filter(x => x.program_id === r.id).length], ['Anggaran', r => rupiah(r.anggaran)], ['Prioritas', r => label(r.prioritas)], ['Status', r => label(r.status) + (r.status === 'Draf' && r.catatan ? `<div class="redup">${esc(r.catatan)}</div>` : '')]],
     aksiBaris: r => [['Detail', () => detail(r.id)], ...tombolAlur('Program', r)] });
 }
 function detail(id) {
   const p = cari('Program', id), peserta = S.Peserta.filter(x => x.program_id === id), tulis = bolehTulis('Peserta') && p.status !== 'Selesai';
   const ttd = S.TandaTangan.filter(t => t.data_id === id);
-  const info = [['Kode', p.kode], ['Status', p.status], ['Departemen', p.departemen || 'Semua'], ['Tanggal', p.tanggal], ['Lokasi', p.lokasi], ['Instruktur', p.instruktur], ['Metode', p.metode], ['Anggaran', rupiah(p.anggaran)], ['Biaya aktual', rupiah(p.biaya_aktual)], ['Tujuan & materi', p.tujuan]];
+  const info = [['Site', daftarSite().length ? namaSite(p.site_id) || 'Semua site' : ''], ['Kode', p.kode], ['Status', p.status], ['Departemen', p.departemen || 'Semua'], ['Tanggal', p.tanggal], ['Lokasi', p.lokasi], ['Instruktur', p.instruktur], ['Metode', p.metode], ['Anggaran', rupiah(p.anggaran)], ['Biaya aktual', rupiah(p.biaya_aktual)], ['Tujuan & materi', p.tujuan]];
   const f = dialog(`<div id="lembar"><h3>${esc(p.nama)}</h3><table>${info.filter(i => i[1]).map(i => `<tr><th>${i[0]}</th><td class="panjang">${esc(i[1])}</td></tr>`).join('')}</table>
     ${blokAbsen(p)}
     <p class="bagian">Peserta & daftar hadir (${peserta.filter(x => x.hadir === 'Ya').length} hadir dari ${peserta.length})</p><div class="tabel"><table><tr><th>Nama</th><th>Hadir</th><th>Waktu absen</th><th>Paraf</th><th>Pre</th><th>Post</th><th>Hasil</th><th class="tombol-baris"></th></tr>
@@ -1349,7 +1395,7 @@ async function editorDesain(induk) {
   const foto = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 160"><rect width="90" height="160" fill="#cfd8dc"/><circle cx="45" cy="55" r="22" fill="#78909c"/><path d="M8 160c0-90 74-90 74 0z" fill="#78909c"/></svg>');
   const f = dialog(`<h3>${esc(judul)}</h3>
     <p class="redup">Unggah gambar latar (JPG/PNG) per sisi, ukuran ideal 638 × 1016 piksel (rasio 54 × 86 mm). Gambar latar jangan berisi nama, foto, atau nomor contoh. Geser tulisan dan foto di pratinjau ke tempatnya.</p>
-    <div class="medan">${medan(['sisi', 'Sisi kartu', Object.entries(SISI)], sisi)}<label>Unggah gambar sisi ini<input type="file" accept="image/png,image/jpeg" data-latar></label></div>
+    <div class="medan">${medan(['sisi', 'Sisi kartu', Object.entries(SISI)], sisi)}<label>Unggah gambar sisi ini<input type="file" accept="image/png,image/jpeg" data-latar></label><label>Atau impor paket desain siap pakai (.json)<input type="file" accept=".json,application/json" data-paket></label></div>
     <div class="editor"><div class="kanvas"></div><div class="atur"></div></div>
     <div class="aksi"><button type="button" data-simpandesain>Simpan posisi</button><button type="button" class="luar" data-awal>Posisi awal</button><button type="button" class="bahaya" data-hapuslatar>Hapus gambar sisi ini</button></div>
     <div class="medan"><label>Tanda tangan KTT ${induk === 'umum' ? '(umum)' : 'site ini'} (PNG latar transparan)<input type="file" accept="image/png,image/jpeg" data-ttd></label></div>
@@ -1381,7 +1427,7 @@ async function editorDesain(induk) {
     atur.innerHTML = `<label>Bagian yang diatur<select data-pilih-el>${Object.keys(t).map(k => `<option value="${k}" ${k === pilih ? 'selected' : ''}>${NAMA_EL[k]}</option>`).join('')}</select></label>
       <label class="cek"><input type="checkbox" data-k="tampil" ${e.tampil ? 'checked' : ''}> Tampilkan</label>
       ${geser('x', 'Posisi kiri - kanan', 0, 95)}${geser('y', 'Posisi atas - bawah', 0, 95)}${geser('w', 'Lebar', 10, 100)}
-      ${pilih === 'foto' ? geser('h', 'Tinggi', 8, 80) + `<label>Bentuk foto<select data-k="bentuk">${[['kotak', 'Kotak'], ['bulat', 'Bulat'], ['segienam', 'Segi enam']].map(([v, n]) => `<option value="${v}" ${e.bentuk === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>` : geser('s', 'Ukuran huruf', 2, 12, 0.2) + (['sim', 'unit'].includes(pilih) ? '' : `<label>Warna huruf<input type="color" data-k="warna" value="${e.warna}"></label>`)}`;
+      ${pilih === 'f_unit5' ? geser('h', 'Tinggi', 8, 80) + geser('s', 'Ukuran huruf', 2, 8, 0.2) : pilih === 'foto' ? geser('h', 'Tinggi', 8, 80) + `<label>Bentuk foto<select data-k="bentuk">${[['kotak', 'Kotak'], ['bulat', 'Bulat'], ['segienam', 'Segi enam']].map(([v, n]) => `<option value="${v}" ${e.bentuk === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>` : geser('s', 'Ukuran huruf', 2, 12, 0.2) + (['sim', 'unit'].includes(pilih) ? '' : `<label>Warna huruf<input type="color" data-k="warna" value="${e.warna}"></label>`)}`;
     $(`[data-el="${pilih}"]`, kanvas)?.classList.add('dipilih');
   };
   const ubahEl = (k, v) => { (tataSisi()[pilih] ||= salinTata(sisi)[pilih])[k] = v; };
@@ -1418,6 +1464,17 @@ async function editorDesain(induk) {
     await simpanBagian('tata', JSON.stringify({ ...tata, [sisi]: tataSisi() }));
     toast('Gambar tersimpan. Atur posisi lalu tekan "Simpan posisi".');
   });
+  $('[data-paket]', f).onchange = sibuk(async el => {
+    if (!el.files[0]) return;
+    const p = JSON.parse(await el.files[0].text());
+    if (p.paket !== 'desain-kartu') throw new Error('Berkas ini bukan paket desain kartu');
+    if (!confirm(`Pasang desain "${p.nama}" pada ${judul}? Gambar yang sudah ada diganti.`)) return;
+    toast('Mengunggah desain, mohon tunggu…');
+    for (const n of Object.keys(SISI)) if (p[n]) await simpanBagian(n, p[n]);
+    Object.assign(tata, p.tata);
+    await simpanBagian('tata', JSON.stringify(tata));
+    toast('Desain terpasang');
+  });
   $('[data-ttd]', f).onchange = sibuk(async el => {
     if (!el.files[0]) return;
     await simpanBagian('ttd', await kecilkanGambar(el.files[0], 500, 'image/png'));
@@ -1430,22 +1487,25 @@ async function editorDesain(induk) {
 }
 function pekerja() {
   const tombol = bolehTulis('Pekerja') ? [['Impor dari Excel', impor]] : [];
-  if (bolehTulis('Pekerja') && !S.user.site_id && daftarSite().length) tombol.push(['Pindahkan ke site', pindahSite]);
+  tombol.push(...tombolPindah('Pekerja'));
   tabel({ judul: 'Data Pekerja', t: 'Pekerja', rows: S.Pekerja, filter: ['Departemen', r => r.departemen], tombol,
-    kolom: [['NIK', r => esc(r.nik)], ['Nama', r => esc(r.nama)], ['Departemen', r => esc(r.departemen)], ['Jabatan', r => esc(r.jabatan)], ['Site', r => esc(namaSite(r.site_id) || '-')], ['Lokasi', r => esc(r.lokasi)], ['Email', r => esc(r.email)]] });
+    kolom: [['NIK', r => esc(r.nik)], ['Nama', r => esc(r.nama)], ['Departemen', r => esc(r.departemen)], ['Jabatan', r => esc(r.jabatan)], ['Lokasi', r => esc(r.lokasi)], ['Email', r => esc(r.email)]] });
 }
-function pindahSite() {
+const tombolPindah = t => bolehTulis(t) && ADM.includes(S.user.role) && !S.user.site_id && daftarSite().length ? [['Pindahkan ke site', () => pindahSite(t)]] : [];
+function pindahSite(t) {
   if (!navigator.onLine) return toast('Perlu sinyal', true);
-  const calon = d => S.Pekerja.filter(p => (!d.departemen || p.departemen === d.departemen) && (d.asal === 'semua' || !p.site_id) && p.site_id !== d.site_id);
-  const f = dialog(`<h3>Pindahkan pekerja ke site</h3>${S.siteAktif ? '<div class="ingat">Untuk pekerja yang belum punya site, pilih dulu "Semua site" di bagian atas.</div>' : ''}
-    <div class="medan">${medan(['site_id', 'Pindahkan ke', daftarSite().map(x => [x.id, x.nama])])}${medan(['departemen', 'Departemen', [['', 'Semua departemen'], ...unik(S.Pekerja.map(p => p.departemen)).map(x => [x, x])]])}${medan(['asal', 'Siapa', [['kosong', 'Hanya yang belum punya site'], ['semua', 'Semua, termasuk dari site lain']]])}</div><p id="jumlahpindah"></p>`, async d => {
-    const ids = calon(d).map(p => p.id);
-    if (!ids.length) throw new Error('Tidak ada pekerja yang cocok');
-    if (!confirm(`Pindahkan ${ids.length} pekerja ke ${namaSite(d.site_id)}?`)) throw new Error('Dibatalkan');
-    const r = await api('aturSite', { ids, site_id: d.site_id });
-    await muat(); toast(`${r.pindah} pekerja dipindahkan`);
+  const grup = t === 'Kompetensi' ? ['kategori', 'Kategori'] : t === 'Kegiatan' ? ['jenis', 'Jenis'] : ['departemen', 'Departemen'];
+  const apa = { Pekerja: 'pekerja', Kompetensi: 'kompetensi', Matriks: 'baris matriks', Program: 'program', Kegiatan: 'kegiatan' }[t];
+  const calon = d => S[t].filter(r => (!d.grup || r[grup[0]] === d.grup) && (d.asal === 'semua' || !r.site_id) && r.site_id !== d.site_id);
+  const f = dialog(`<h3>Pindahkan ${apa} ke site</h3>${S.siteAktif ? '<div class="ingat">Untuk data dari site lain, pilih dulu "Semua site" di bagian atas.</div>' : ''}
+    <div class="medan">${medan(['site_id', 'Pindahkan ke', daftarSite().map(x => [x.id, x.nama])])}${medan(['grup', grup[1], [['', 'Semua'], ...unik(S[t].map(r => r[grup[0]])).map(x => [x, x])]])}${medan(['asal', 'Yang dipindahkan', [['kosong', 'Hanya yang belum punya site'], ['semua', 'Semua, termasuk dari site lain']]])}</div>${t === 'Kompetensi' ? '<p class="redup">Kompetensi yang masih dipakai site lain atau dipakai bersama tidak dipindahkan.</p>' : ''}<p id="jumlahpindah"></p>`, async d => {
+    const ids = calon(d).map(r => r.id);
+    if (!ids.length) throw new Error('Tidak ada data yang cocok');
+    if (!confirm(`Pindahkan ${ids.length} ${apa} ke ${namaSite(d.site_id)}?`)) throw new Error('Dibatalkan');
+    const r = await api('aturSite', { tabel: t, ids, site_id: d.site_id });
+    await muat(); toast(`${r.pindah} dipindahkan${r.lewat ? `, ${r.lewat} dilewati karena dipakai site lain` : ''}`);
   });
-  const hitung = () => { $('#jumlahpindah').textContent = `${calon(Object.fromEntries(new FormData(f))).length} pekerja akan dipindahkan`; };
+  const hitung = () => { $('#jumlahpindah').textContent = `${calon(Object.fromEntries(new FormData(f))).length} ${apa} akan dipindahkan`; };
   f.onchange = hitung; hitung();
 }
 function impor() {
@@ -1455,10 +1515,10 @@ function impor() {
   });
 }
 function kompetensi() {
-  tabel({ judul: 'Kompetensi', t: 'Kompetensi', rows: S.Kompetensi, kolom: [['Nama', r => esc(r.nama)], ['Kategori', r => esc(r.kategori)], ['Perlu sertifikat', r => esc(r.perlu_sertifikat)]] });
+  tabel({ tombol: tombolPindah('Kompetensi'), judul: 'Kompetensi', t: 'Kompetensi', rows: S.Kompetensi, kolom: [['Nama', r => esc(r.nama)], ['Kategori', r => esc(r.kategori)], ['Perlu sertifikat', r => esc(r.perlu_sertifikat)]] });
 }
 function users() {
-  tabel({ judul: 'Pengguna', t: 'Users', rows: S.Users || [], kolom: [['Username', r => esc(r.username)], ['Nama', r => esc(r.nama)], ['Peran', r => esc(r.role)], ['Departemen', r => esc(r.departemen)], ['Site', r => esc(r.role === 'ADMIN' ? 'Semua' : namaSite(r.site_id) || 'Semua')], ['Aktif', r => esc(r.aktif)]] });
+  tabel({ judul: 'Pengguna', t: 'Users', rows: S.Users || [], kolom: [['Username', r => esc(r.username)], ['Nama', r => esc(r.nama)], ['Peran', r => esc(r.role)], ['Departemen', r => esc(r.departemen)], ['Aktif', r => esc(r.aktif)]] });
 }
 
 /* ---------- Verifikasi QR (tanpa login) ---------- */
