@@ -145,6 +145,7 @@ button,.tombol{border-radius:12px}input,select,textarea{border-radius:12px}
 .masuk .pasang-masuk{background:#fff;color:#0f6b5c;border:1px solid #0f6b5c;margin-top:10px}
 @media print{.mik{display:none}}
 
+.masuk .lupa{margin-top:12px}.lupa summary{cursor:pointer;color:var(--hijau);font-weight:600;text-align:center}
 .krt .el-f_unit5 .u5{display:flex;align-items:center;font-weight:700;text-align:center}.u5 span{height:100%;display:flex;align-items:center;justify-content:center}.u5 span:first-child{width:60%}.u5 span:last-child{width:40%}
 .krt .el-f_unit5 .u5 span:last-child{height:86%}
 .krt .el-f_unit5.lebih{background:#fff;border:1px solid #000}.krt .el-f_unit5.lebih .u5{border-bottom:1px solid #000;box-sizing:border-box;font-size:.75em}
@@ -281,7 +282,7 @@ main>.cepat{display:none}
 <div id="app"></div>
 <dialog id="modal"></dialog>
 <div id="toast" popover="manual"></div>
-<script>window.CONFIG = { API_URL: 'https://script.google.com/macros/s/AKfycbyQuhR6YwnZQZ7gYSbYwcDFSH5FA89-XdBZ6fBi47TWhJ0sVDz-x_kTD2zUeHQTMCIaag/exec', APP_VERSION: '0.14.1-dev' };</script>
+<script>window.CONFIG = { API_URL: 'https://script.google.com/macros/s/AKfycbyQuhR6YwnZQZ7gYSbYwcDFSH5FA89-XdBZ6fBi47TWhJ0sVDz-x_kTD2zUeHQTMCIaag/exec', APP_VERSION: '0.15.0-dev' };</script>
 <script src="config.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
@@ -614,7 +615,7 @@ function keluar() { token = null; S = null; sandiSementara = null; lokal.del('to
 function layarMasuk() {
   if (location.hash.startsWith('#verifikasi=')) return halamanVerifikasi();
   $('#app').innerHTML = `<div class="layar-masuk"><div class="papan"><div class="gambar"><h2>Training &amp; Competency Management</h2><p>Matriks kompetensi, TNA, rencana pelatihan, dan monitoring sertifikasi.</p></div>
-    <form class="masuk"><h1>Masuk</h1><p class="redup">SIMS Training · v${esc(CONFIG.APP_VERSION)}</p><label>Username<input name="username" autocomplete="username" required></label><label>Password<input name="sandi" type="password" autocomplete="current-password" required></label><button>Masuk</button></form></div></div>`;
+    <form class="masuk"><h1>Masuk</h1><p class="redup">SIMS Training · v${esc(CONFIG.APP_VERSION)}</p><label>Username<input name="username" autocomplete="username" required></label><label>Password<input name="sandi" type="password" autocomplete="current-password" required></label><button>Masuk</button><details class="lupa"><summary>Lupa password?</summary><p class="redup">Pengguna: minta Admin mengisi password baru di menu Pengguna &gt; Revisi.<br>Admin: di Apps Script, jalankan fungsi <b>resetPasswordAdmin</b>, lalu lihat password sementara di Execution log.</p></details></form></div></div>`;
   pasangMata($('.masuk'));
   $('.masuk').onsubmit = coba(async e => {
     e.preventDefault();
